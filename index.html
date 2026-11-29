@@ -306,7 +306,7 @@ details.rev .body{margin-top:8px;font-size:.86em;color:var(--ink2)}
       <div class="btnrow" style="margin-top:4px">
         <button class="btn ghost" data-go="vocab">어휘 300</button>
         <button class="btn light" data-go="grammar">문법 40</button>
-        <button class="btn light" data-go="review">오답 복습장</button>
+        <button class="btn light" data-go="review">복습장</button>
       </div>
     </div>
 
@@ -664,7 +664,7 @@ function setCardHTML(s){
   const last=lastOf(s.id), best=bestOf(s.id), n=rec(s.id).history.length;
   const isReal=s.kind==='real';
   return `<button class="setcard ${isReal?'real':''} ${s.id===cur?'on':''}" data-setsel="${s.id}" aria-pressed="${s.id===cur}">
-    <span class="nm">${s.name}${s.id===cur?'<span class="curtag">선택</span>':''}</span>
+    <span class="nm">${s.name}</span>
     <span class="yr">${isReal?'인문 A형':'동형'}</span>
     <span class="sc">${last?last.score75.toFixed(1)+'<em>/75</em>':'—'}</span>
     <span class="st">${n?`${n}회 · 최고 ${best.toFixed(1)}`:'미응시'}</span>
