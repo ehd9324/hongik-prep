@@ -1,10 +1,18 @@
-const CACHE = 'hongik-prep-v5-pen';
+const CACHE = 'hongik-prep-v6-quiz-trans-ink';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+/* 새 서비스워커는 곧바로 대기열을 건너뛰고(skipWaiting), 활성화되면 열려 있는 탭의
+   제어권을 즉시 가져옵니다(clients.claim). 사파리에서 탭을 여러 개 열어 두어도
+   새로고침 한 번에 최신 화면이 뜨도록 하기 위한 조치입니다. */
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(
+    caches.keys()
+      .then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
 });
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
