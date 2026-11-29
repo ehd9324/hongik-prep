@@ -910,6 +910,8 @@ const VQ_KEY='hongik_vq';
 let VQO=(()=>{try{const d=JSON.parse(localStorage.getItem(VQ_KEY)||'{}')||{};return {on:false,range:d.range==='unsure'?'unsure':'all',n:[10,20,30].includes(d.n)?d.n:10,stage:'setup',items:[],i:0,picked:null,ok:0,wrong:[]}}catch(e){return {on:false,range:'all',n:10,stage:'setup',items:[],i:0,picked:null,ok:0,wrong:[]}}})();
 let VQQ=null;
 const vqSave=()=>{try{localStorage.setItem(VQ_KEY,JSON.stringify({range:VQO.range,n:VQO.n,on:VQO.on,stage:VQO.stage,items:VQO.items,i:VQO.i,ok:VQO.ok,wrong:VQO.wrong}))}catch(e){}};
+const VQ_POS={'n.':'명사','v.':'동사','a.':'형용사','adj.':'형용사','ad.':'부사','adv.':'부사','prep.':'전치사'};
+const vqPos=v=>VQ_POS[String(v.pos||'').trim()]||String(v.pos||'').trim();
 const vqAll=()=>DATA.vocab.map((v,i)=>Object.assign({i},v));
 const vqSyns=v=>String(v.syn||'').split(',').map(x=>x.trim()).filter(Boolean);
 const vqShuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -918,9 +920,9 @@ function vqOpts(ans,cands,n){const out=[ans],seen={[String(ans).toLowerCase()]:1
 function vqMake(items,n,keep){const pool=keep?items.slice():vqShuffle(items.slice()).slice(0,Math.min(n,items.length));const all=vqAll();const types=['mean','word','syn','cloze'];
   return pool.map(x=>{let type=types[Math.floor(Math.random()*types.length)];if(type==='syn'&&!vqSyns(x).length)type='mean';if(type==='cloze'&&!vqBlank(x))type='mean';
     const others=all.filter(y=>y.i!==x.i);let sub='',prompt='',hint='',opts=[],ans='';
-    if(type==='mean'){sub='다음 단어의 뜻으로 알맞은 것은?';prompt=x.w;hint=x.pos;ans=x.mean;opts=vqOpts(ans,vqShuffle(others.filter(y=>y.mean!==x.mean).map(y=>y.mean)),4)}
-    else if(type==='word'){sub='다음 뜻에 해당하는 단어를 고르세요';prompt=x.mean;hint=x.pos;ans=x.w;opts=vqOpts(ans,vqShuffle(others.map(y=>y.w)),4)}
-    else if(type==='syn'){sub='다음 단어와 뜻이 가장 가까운 것을 고르세요';prompt=x.w;hint=x.pos+' · 동의어';const xs=vqSyns(x).map(s=>s.toLowerCase());ans=vqSyns(x)[0];const cands=[];vqShuffle(others.slice()).forEach(y=>vqSyns(y).forEach(s=>{if(xs.indexOf(s.toLowerCase())<0)cands.push(s)}));opts=vqOpts(ans,cands,4)}
+    if(type==='mean'){sub='다음 단어의 뜻으로 알맞은 것은?';prompt=x.w;hint=vqPos(x);ans=x.mean;opts=vqOpts(ans,vqShuffle(others.filter(y=>y.mean!==x.mean).map(y=>y.mean)),4)}
+    else if(type==='word'){sub='다음 뜻에 해당하는 단어를 고르세요';prompt=x.mean;hint=vqPos(x);ans=x.w;opts=vqOpts(ans,vqShuffle(others.map(y=>y.w)),4)}
+    else if(type==='syn'){sub='다음 단어와 뜻이 가장 가까운 것을 고르세요';prompt=x.w;hint=vqPos(x)+' · 동의어';const xs=vqSyns(x).map(s=>s.toLowerCase());ans=vqSyns(x)[0];const cands=[];vqShuffle(others.slice()).forEach(y=>vqSyns(y).forEach(s=>{if(xs.indexOf(s.toLowerCase())<0)cands.push(s)}));opts=vqOpts(ans,cands,4)}
     else{sub='빈칸에 들어갈 단어를 고르세요';prompt=vqBlank(x);hint='예문 빈칸';ans=x.w;opts=vqOpts(ans,vqShuffle(others.map(y=>y.w)),4)}
     return {x,type,sub,prompt,hint,opts,ai:opts.indexOf(ans),ans}})}
 function vqPool(){const all=vqAll();return VQO.range==='unsure'?all.filter(x=>S.vocabStar[x.i]):all}
@@ -955,7 +957,7 @@ function vqSetupHTML(){const poolAll=vqAll().length,poolU=vqAll().filter(x=>S.vo
 function vqRunHTML(){const it=VQQ[VQO.i];if(!it){VQO.stage='done';return vqDoneHTML()}const rev=VQO.picked!=null;const x=it.x;
   const opts=it.opts.map((o,i)=>{let cls='vqopt';if(rev){if(i===it.ai)cls+=' right';else if(i===VQO.picked)cls+=' wrong';else cls+=' dim'}return `<button class="${cls}" data-vqp="${i}" ${rev?'disabled':''}><span class="k">${CIRC[i]}</span><span class="v">${(it.type==='mean')?o:`<b class="serif">${o}</b>`}</span></button>`}).join('');
   const prompt=it.type==='cloze'?`<div class="vqq serif" style="font-size:1.05em;line-height:1.8">${it.prompt}</div>`:(it.type==='word'?`<div class="vqq" style="font-size:1.25em;font-weight:800">${it.prompt}</div>`:`<div class="vqq serif" style="font-size:2em;font-weight:700">${it.prompt}</div>`);
-  const fb=rev?`<div class="vqfb ${VQO.picked===it.ai?'ok':'no'}"><div class="lab">${VQO.picked===it.ai?'정답 — ':'오답 — 정답은 '}${x.w} <span style="font-weight:600">${x.pos}</span></div>
+  const fb=rev?`<div class="vqfb ${VQO.picked===it.ai?'ok':'no'}"><div class="lab">${VQO.picked===it.ai?'정답 — ':'오답 — 정답은 '}${x.w} <span style="font-weight:600">${vqPos(x)}</span></div>
     <div class="vqmean">${x.mean}</div>
     <div class="vqrow"><b>연상</b><span>${x.tip}</span></div>
     <div class="vqrow"><b>동의어</b><span>${x.syn||'—'}</span></div>
