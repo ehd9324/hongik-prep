@@ -872,10 +872,10 @@ function submitExam(auto){
   renderHome(); renderSets(); if(typeof renderStore==='function')renderStore();
   window.scrollTo({top:0,behavior:'instant'});
 }
-function compareHTML(setId,score75){
+function compareHTML(setId,score75,limited){
   const rows=SETS.map(s=>{
     const last=lastOf(s.id), best=bestOf(s.id);
-    const isCur=s.id===setId;
+    const isCur=s.id===setId&&!limited;
     return {s,last:isCur?{score75:score75}:last,best,isCur};
   });
   return `<table><tr><th>회차</th><th>최근</th><th>최고</th><th>최근 3회</th></tr>`+rows.map(r=>{
@@ -915,12 +915,12 @@ function renderResult(R){
     <div class="btnrow" style="margin:0 0 10px"><button class="btn light sm" id="backToStart" style="flex:0 0 auto">← 회차 선택으로</button></div>
     <div style="font-weight:800;color:var(--gold);font-size:.78em;letter-spacing:.05em;margin-bottom:6px">${set.name} · ${R.limited?'오답 연습 결과':'동형 모의고사 결과'}${R.auto?' · 시간 종료 자동 제출':''}</div>
     <div class="scorebig">
-      <div class="n">${R.score75.toFixed(1)}<small> / 75</small></div>
-      <div class="muted" style="margin-top:6px">100점 환산 <b>${score100}</b>점 · 정답 ${R.right}/${R.n} · ${Math.floor(R.used/60)}분 ${R.used%60}초</div>
-      <div class="band ${b.cls}">${b.label} · ${b.range}</div>
+      <div class="n">${R.limited?R.right:R.score75.toFixed(1)}<small>${R.limited?' / '+R.n+'문항':' / 75'}</small></div>
+      <div class="muted" style="margin-top:6px">${R.limited?`정답률 ${Math.round(R.right/R.n*100)}% · 오답 연습(부분 응시)`:`100점 환산 <b>${score100}</b>점 · 정답 ${R.right}/${R.n}`} · ${Math.floor(R.used/60)}분 ${R.used%60}초</div>
+      ${R.limited?'':`<div class="band ${b.cls}">${b.label} · ${b.range}</div>`}
     </div>
-    <p class="small" style="margin-top:12px">${b.text}</p>
-    <div class="note gold tiny">합격 가능성은 <b>비공식 추정</b>입니다. 홍익대는 커트라인을 공개하지 않으며, 2026학년도 48명 모집·1단계 8배수(지원 1,395명 → 통과 384명, 상위 27~28%)로 역산한 기준입니다.</div>
+    ${R.limited?'<p class="small" style="margin-top:12px">오답만 골라 푼 연습이라 75점 환산 점수·합격 가능성은 표시하지 않습니다. 정답률과 해설만 확인하세요.</p>':`<p class="small" style="margin-top:12px">${b.text}</p>
+    <div class="note gold tiny">합격 가능성은 <b>비공식 추정</b>입니다. 홍익대는 커트라인을 공개하지 않으며, 2026학년도 48명 모집·1단계 8배수(지원 1,395명 → 통과 384명, 상위 27~28%)로 역산한 기준입니다.</div>`}
   </div>
 
   <div class="card">
@@ -935,7 +935,7 @@ function renderResult(R){
   <div class="card">
     <h2>회차별 비교</h2>
     <p class="small muted" style="margin-top:2px">이번 응시를 포함한 세 회차의 최근 점수입니다.</p>
-    ${compareHTML(R.setId,R.score75)}
+    ${compareHTML(R.setId,R.score75,R.limited)}
     <div class="btnrow" style="margin-top:10px"><button class="btn ghost" data-go="exam">회차별 추이 카드 보기</button></div>
   </div>
 
