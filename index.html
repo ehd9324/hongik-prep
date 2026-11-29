@@ -556,7 +556,7 @@ function setCardHTML(s){
   const last=lastOf(s.id), best=bestOf(s.id), n=rec(s.id).history.length;
   return `<button class="setcard ${s.id===cur?'on':''}" data-setsel="${s.id}" aria-pressed="${s.id===cur}">
     <span class="nm">${s.name}${s.id===cur?'<span class="curtag">선택</span>':''}</span>
-    <span class="sc">${last?last.score75.toFixed(1):'—'}<em>/75</em></span>
+    <span class="sc">${last?last.score75.toFixed(1)+'<em>/75</em>':'—'}</span>
     <span class="st">${n?`${n}회 · 최고 ${best.toFixed(1)}`:'미응시'}</span>
   </button>`;
 }
