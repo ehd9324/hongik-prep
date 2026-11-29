@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F3864">
+<title>홍익대 편입영어 실전 웹앱</title>
+<meta name="description" content="홍익대학교 서울캠퍼스 인문계열 편입영어 40문항·70분 실전 모의고사, 어휘 45, 문법 18, 유형 전략">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+:root{
+  --navy:#1F3864; --navy2:#2A4A80; --gold:#9A6B1F; --gold-l:#C79A45;
+  --bg:#F4F6FA; --card:#FFFFFF; --line:#DDE3ED; --ink:#1B2333; --ink2:#4A5568; --ink3:#6B7688;
+  --good:#1B7F4B; --bad:#B3352F; --warn:#B5741A;
+  --scale:1.0; --fs:17.5px;
+  --r:14px; --shadow:0 2px 10px rgba(20,40,80,.06);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;
+  font-size:calc(var(--fs) * var(--scale));
+  line-height:1.7; color:var(--ink); background:var(--bg);
+  padding-bottom:calc(78px + env(safe-area-inset-bottom));
+  word-break:keep-all; overflow-wrap:anywhere;
+}
+h1,h2,h3,h4{margin:0;line-height:1.35;letter-spacing:-.01em}
+p{margin:0 0 .7em}
+a{color:var(--navy2)}
+button{font-family:inherit;font-size:inherit;cursor:pointer}
+.serif{font-family:"Liberation Serif","DejaVu Serif",Georgia,"Times New Roman",serif}
+
+/* ---------- header ---------- */
+header.app{
+  position:sticky;top:0;z-index:40;background:linear-gradient(180deg,#1F3864,#274680);
+  color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+  box-shadow:0 2px 10px rgba(10,20,40,.18);
+}
+header.app .row{display:flex;align-items:center;gap:10px}
+header.app .brand{font-weight:800;font-size:1.02em;letter-spacing:-.02em}
+header.app .sub{font-size:.72em;opacity:.82;font-weight:500;margin-top:1px}
+header.app .grow{flex:1}
+.fsbtn{
+  border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.10);color:#fff;
+  border-radius:999px;padding:7px 12px;font-size:.74em;font-weight:700;display:flex;align-items:center;gap:5px;
+}
+.fsbtn.on{background:#fff;color:var(--navy);border-color:#fff}
+
+/* ---------- layout ---------- */
+main{max-width:820px;margin:0 auto;padding:14px 13px 24px}
+.tabpane{display:none;animation:fade .18s ease}
+.tabpane.active{display:block}
+@keyframes fade{from{opacity:.5}to{opacity:1}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 15px;margin:0 0 13px;box-shadow:var(--shadow)}
+.card.tight{padding:13px 14px}
+.card h2{font-size:1.14em;color:var(--navy);margin-bottom:8px}
+.card h3{font-size:1.02em;color:var(--navy);margin:14px 0 6px}
+.card h3:first-child{margin-top:0}
+.muted{color:var(--ink3);font-size:.86em}
+.small{font-size:.82em}
+.tiny{font-size:.75em}
+.note{background:#EEF2F8;border-left:4px solid var(--navy);border-radius:10px;padding:12px 13px;margin:10px 0;font-size:.92em}
+.note.gold{background:#FBF6E9;border-left-color:var(--gold)}
+.note.good{background:#EDF7F1;border-left-color:var(--good)}
+.note.bad{background:#FCEFEE;border-left-color:var(--bad)}
+ul.clean{margin:.3em 0 .6em;padding-left:1.15em}
+ul.clean li{margin:.32em 0}
+b,strong{font-weight:800}
+.kicker{color:var(--gold);font-weight:800;font-size:.78em;letter-spacing:.06em;text-transform:uppercase}
+
+/* ---------- hero / stats ---------- */
+.hero{background:linear-gradient(135deg,#1F3864,#31578F);color:#fff;border-radius:18px;padding:18px 16px;margin-bottom:13px;box-shadow:0 6px 18px rgba(31,56,100,.22)}
+.hero .t{font-size:1.34em;font-weight:800;line-height:1.32;letter-spacing:-.02em}
+.hero .d{font-size:.86em;opacity:.9;margin-top:6px}
+.hero .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.hero .facts div{background:rgba(255,255,255,.13);border-radius:11px;padding:9px 8px;text-align:center}
+.hero .facts b{display:block;font-size:1.08em}
+.hero .facts span{font-size:.7em;opacity:.85}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px;text-align:center}
+.stat b{display:block;font-size:1.3em;color:var(--navy)}
+.stat span{font-size:.74em;color:var(--ink3)}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:none;border-radius:12px;padding:13px 16px;font-weight:800;font-size:.95em;background:var(--navy);color:#fff;width:100%}
+.btn:active{transform:translateY(1px)}
+.btn.gold{background:var(--gold)}
+.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+.btn.light{background:#EDF1F7;color:var(--navy)}
+.btn.danger{background:var(--bad)}
+.btn.sm{padding:9px 12px;font-size:.84em;border-radius:10px;width:auto}
+.btnrow{display:flex;gap:9px;margin-top:10px}
+.btnrow .btn{width:auto;flex:1}
+
+/* ---------- chips ---------- */
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+.chip{border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:999px;padding:7px 13px;font-size:.82em;font-weight:700}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tag{display:inline-block;background:#E8EDF6;color:var(--navy);border-radius:7px;padding:2px 8px;font-size:.72em;font-weight:800;margin-right:5px}
+
+/* ---------- table ---------- */
+table{width:100%;border-collapse:collapse;font-size:.86em;margin:6px 0 2px}
+th{background:var(--navy);color:#fff;font-weight:700;padding:8px 7px;font-size:.92em;text-align:center}
+td{border-bottom:1px solid var(--line);padding:8px 7px;vertical-align:top}
+tr:nth-child(even) td{background:#FAFBFD}
+td.c,th.c{text-align:center}
+
+/* ---------- vocab ---------- */
+.vwrap{position:relative;margin-top:6px}
+.vcard{background:#fff;border:1px solid var(--line);border-radius:18px;min-height:280px;padding:22px 18px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 6px 20px rgba(20,40,80,.08);transition:transform .12s ease}
+.vcard:active{transform:scale(.995)}
+.vword{font-size:2.05em;font-weight:800;color:var(--navy);letter-spacing:-.02em;line-height:1.2}
+.vpos{color:var(--gold);font-weight:800;font-size:.9em;margin-bottom:6px}
+.vfront .hint{color:var(--ink3);font-size:.82em;margin-top:16px}
+.vback .vmean{font-size:1.42em;font-weight:800;color:var(--ink);margin:6px 0 2px}
+.vrow{margin-top:13px;font-size:.95em}
+.vrow .lb{display:block;color:var(--gold);font-weight:800;font-size:.72em;letter-spacing:.05em;margin-bottom:3px}
+.vex{font-size:1em;line-height:1.6}
+.vko{color:var(--ink2);font-size:.92em;margin-top:3px}
+.vnav{display:flex;gap:9px;align-items:center;margin-top:12px}
+.vnav .btn{flex:1}
+.vcount{text-align:center;color:var(--ink3);font-size:.82em;font-weight:700;min-width:64px}
+.starbtn{background:#fff;border:1.5px solid var(--line);border-radius:12px;width:52px;height:48px;font-size:1.3em;color:#C9A227}
+.starbtn.on{background:#FFF7DC;border-color:#E2C260}
+
+/* ---------- quiz / exam ---------- */
+.qhead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.qnum{font-weight:800;color:var(--navy);font-size:1.05em}
+.timer{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:800;background:#E8EDF6;color:var(--navy);border-radius:10px;padding:6px 11px;font-size:.95em}
+.timer.warn{background:#FCEFEE;color:var(--bad)}
+.passage{font-family:"Liberation Serif","DejaVu Serif",Georgia,"Times New Roman",serif;font-size:1.02em;line-height:1.72;text-align:justify;background:#FBFCFE;border:1px solid var(--line);border-radius:12px;padding:14px 13px;max-height:44vh;overflow:auto;margin-bottom:12px}
+.passage p{margin:0 0 .7em}
+.passtop{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.passtop .lb{font-weight:800;color:var(--navy);font-size:.8em;letter-spacing:.03em}
+.passtop button{margin-left:auto;background:#EEF2F8;border:none;color:var(--navy);border-radius:999px;padding:6px 12px;font-size:.75em;font-weight:800}
+.passage.collapsed{display:none}
+.qtext{font-size:1.03em;line-height:1.7;margin:4px 0 12px}
+.qtext.serif{font-size:1.02em}
+.insbox{border:1px solid #9AA6B8;border-radius:10px;padding:11px 12px;font-family:"Liberation Serif",Georgia,serif;font-size:1.0em;margin:8px 0 12px;background:#FCFCFD}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:13px;padding:13px 13px;font-size:.98em;line-height:1.6;width:100%;color:var(--ink)}
+.opt .mk{flex:0 0 auto;width:26px;height:26px;border-radius:50%;border:1.5px solid #B9C4D6;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.82em;color:var(--ink2);margin-top:1px}
+.opt.sel{border-color:var(--navy);background:#EDF1F9}
+.opt.sel .mk{background:var(--navy);border-color:var(--navy);color:#fff}
+.opt.right{border-color:var(--good);background:#EDF7F1}
+.opt.right .mk{background:var(--good);border-color:var(--good);color:#fff}
+.opt.wrong{border-color:var(--bad);background:#FCEFEE}
+.opt.wrong .mk{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt .tx{flex:1;font-family:"Liberation Serif",Georgia,serif}
+.omr{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:7px;margin-top:8px}
+.omr button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 0;font-weight:800;font-size:.82em;color:var(--ink2)}
+.omr button.done{background:#E8EDF6;color:var(--navy);border-color:#C6D2E6}
+.omr button.cur{background:var(--navy);color:#fff;border-color:var(--navy)}
+.progressbar{height:7px;background:#E4E9F1;border-radius:99px;overflow:hidden;margin:6px 0 12px}
+.progressbar i{display:block;height:100%;background:linear-gradient(90deg,#1F3864,#3E6DB0);width:0;transition:width .2s}
+
+/* ---------- result ---------- */
+.scorebig{text-align:center;padding:8px 0 4px}
+.scorebig .n{font-size:3.2em;font-weight:900;color:var(--navy);line-height:1;letter-spacing:-.03em}
+.scorebig .n small{font-size:.34em;color:var(--ink3);font-weight:800}
+.scorebig .band{display:inline-block;margin-top:10px;padding:7px 16px;border-radius:999px;font-weight:900;font-size:.9em}
+.band.safe{background:#DFF3E7;color:#14603A}
+.band.ok{background:#E4EDFB;color:#1B3F7A}
+.band.up{background:#FFF1DA;color:#8A5A12}
+.band.risk{background:#FBE3E1;color:#8E2A25}
+.bar{height:9px;background:#E9EDF4;border-radius:99px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--navy2)}
+.bar i.low{background:var(--bad)} .bar i.mid{background:var(--warn)} .bar i.high{background:var(--good)}
+.plist{display:flex;flex-direction:column;gap:11px;margin-top:6px}
+.pitem{display:flex;flex-direction:column;gap:3px}
+.pitem .top{display:flex;justify-content:space-between;font-size:.9em;font-weight:700}
+.exp{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+.exp:first-child{border-top:none;padding-top:0;margin-top:0}
+.exp .ans{font-weight:800;color:var(--bad);margin-bottom:4px}
+.exp .row{margin:5px 0;font-size:.95em}
+.exp .lab{font-weight:800;color:var(--gold);font-size:.8em;letter-spacing:.03em;margin-right:6px}
+.exp .w{font-size:.93em;color:var(--ink2);margin:2px 0 2px 4px}
+
+/* ---------- nav ---------- */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(255,255,255,.97);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs button{background:none;border:none;padding:5px 2px;color:var(--ink3);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.66em;font-weight:700;border-radius:10px}
+nav.tabs button .ic{font-size:1.5em;line-height:1}
+nav.tabs button.on{color:var(--navy);background:#EEF2F8}
+.modal{position:fixed;inset:0;z-index:100;background:rgba(15,25,45,.55);display:none;align-items:center;justify-content:center;padding:20px}
+.modal.open{display:flex}
+.modal .box{background:#fff;border-radius:18px;padding:20px 18px;max-width:420px;width:100%}
+@media(min-width:760px){
+  :root{--fs:18px}
+  .grid2{grid-template-columns:1fr 1fr 1fr 1fr}
+  nav.tabs{max-width:820px;margin:0 auto;border-radius:16px 16px 0 0}
+}
+</style>
+</head>
+<body>
+
+<header class="app">
+  <div class="row">
+    <div class="grow">
+      <div class="brand">홍익대 편입영어 실전</div>
+      <div class="sub">서울캠퍼스 인문계열 · 40문항 · 70분 · 75점</div>
+    </div>
+    <button class="fsbtn on" id="fsBtn" aria-pressed="true" title="글자 크기">가<small style="font-size:.8em">+</small> 크게</button>
+  </div>
+</header>
+
+<main>
+  <!-- ================= HOME ================= -->
+  <section class="tabpane active" data-tab="home">
+    <div class="hero">
+      <div class="kicker" style="color:#C79A45">HONGIK · TRANSFER 2027</div>
+      <div class="t">홍익대 영어는<br>‘어휘가 절반’입니다</div>
+      <div class="d">어휘 20문항 37.5점 · 문법 8문항 15점 · 독해 12문항 22.5점</div>
+      <div class="facts">
+        <div><b>40</b><span>문항</span></div>
+        <div><b>70</b><span>분</span></div>
+        <div><b>75</b><span>점 만점</span></div>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-bottom:13px">
+      <div class="stat"><b id="stScore">—</b><span>최근 모의고사(75점)</span></div>
+      <div class="stat"><b id="stVocab">0%</b><span>어휘 45 진행</span></div>
+      <div class="stat"><b id="stGram">—</b><span>문법 O/X 정답률</span></div>
+      <div class="stat"><b id="stWrong">0</b><span>오답 노트</span></div>
+    </div>
+
+    <div class="card">
+      <h2>바로 시작하기</h2>
+      <div class="btnrow" style="margin-top:4px">
+        <button class="btn" data-go="exam">실전 모의고사</button>
+        <button class="btn ghost" data-go="vocab">어휘 45</button>
+      </div>
+      <div class="btnrow">
+        <button class="btn light" data-go="grammar">문법 18</button>
+        <button class="btn light" data-go="tips">유형·꿀팁</button>
+      </div>
+    </div>
+
+    <div class="card tight">
+      <h3 style="margin-top:0">확인된 시험 제원</h3>
+      <table>
+        <tr><th>항목</th><th>내용</th></tr>
+        <tr><td class="c">과목</td><td>영어 단일 (TOEFL 형식 객관식, 듣기 없음)</td></tr>
+        <tr><td class="c">문항·시간</td><td><b>40문항 / 70분 / 4지선다</b></td></tr>
+        <tr><td class="c">배점</td><td><b>문항당 1.875점 · 75점 만점 · 오답 감점 없음</b></td></tr>
+        <tr><td class="c">구성</td><td>어휘 20(동의어 10+빈칸 10) · 문법 8 · 독해 12(지문 4×3)</td></tr>
+        <tr><td class="c">전형</td><td>1단계 필기 100%(8배수) → 2단계 필기 75 + 서류 25</td></tr>
+      </table>
+      <p class="tiny muted" style="margin-top:8px">출처: 홍익대 입학처 2026학년도 편입학 모집요강 15쪽 + 공개 문제지 2025·2026 인문 A/B형. 2027학년도 최종 요강은 2026-11-29 기준 미게시.</p>
+    </div>
+
+    <div class="card tight">
+      <h3 style="margin-top:0">합격선은 공개되지 않습니다</h3>
+      <p class="small">홍익대는 필답고사 정답과 커트라인을 공개하지 않습니다. 이 앱의 ‘합격 가능성’은 <b>2026학년도 모집인원(48명)과 1단계 8배수</b>로 역산한 <b>비공식 추정</b>이며, 확정 커트라인이 아닙니다.</p>
+      <p class="small muted">1단계 통과 인원 ≈ 384명 / 지원 1,395명 → 상위 27~28%. 목표는 <b>75점 만점 58점(100점 환산 77점)</b> 이상으로 잡습니다.</p>
+    </div>
+  </section>
+
+  <!-- ================= TIPS ================= -->
+  <section class="tabpane" data-tab="tips">
+    <div class="card">
+      <div class="kicker">PART 1</div>
+      <h2>홍익대 출제 유형 해부</h2>
+      <p class="small muted">2025·2026학년도 공개 문제지 두 부를 문항 단위로 대조한 결과입니다.</p>
+      <div id="tipTypes"></div>
+    </div>
+
+    <div class="card">
+      <h2>70분 시간 배분표</h2>
+      <div id="tipTime"></div>
+      <div class="note">어휘 20문항을 <b>18분</b>에 끊고 독해에 <b>40분</b>을 남기는 역산 배분입니다. 오답 감점이 없으니 빈 문항은 만들지 않습니다.</div>
+    </div>
+
+    <div class="card">
+      <h2>실전 함정 피하기 10</h2>
+      <div id="tipTraps"></div>
+    </div>
+
+    <div class="card">
+      <h2>목표 점수 전략</h2>
+      <div id="tipRoad"></div>
+      <div class="note gold"><b>합격선 비공개</b> — 목표는 ‘어느 구역에서 몇 점을 더 벌까’로 정합니다. 어휘 4문항(+7.5점)이 가장 빠른 길입니다.</div>
+    </div>
+
+    <div class="card">
+      <h2>점수대별 지원 전략</h2>
+      <p class="small muted">아래는 <b>비공식 참고 기준</b>입니다. 2026학년도 경쟁률(홍익 서울 학사 48명 29.06:1, 경영 9명 38.67:1)과 학점 3.47·토익 540 조건을 바탕으로 정리했습니다.</p>
+      <div id="tipBands"></div>
+    </div>
+  </section>
+
+  <!-- ================= VOCAB ================= -->
+  <section class="tabpane" data-tab="vocab">
+    <div class="card tight">
+      <div style="display:flex;align-items:center;gap:8px">
+        <h2 style="margin:0">실제 출제 어휘 45</h2>
+        <span class="muted small" id="vProg" style="margin-left:auto"></span>
+      </div>
+      <p class="small muted" style="margin-top:6px">2025·2026학년도 문제지에 나온 단어입니다. 카드를 탭하면 뜻과 연상 장면이 나옵니다. 좌우로 밀어도 넘어갑니다.</p>
+      <div class="chips" id="vFilters">
+        <button class="chip on" data-f="all">전체 45</button>
+        <button class="chip" data-f="star">헷갈림</button>
+        <button class="chip" data-f="unseen">안 본 단어</button>
+        <button class="chip" data-f="shuffle">🔀 섞기</button>
+      </div>
+    </div>
+    <div class="vwrap">
+      <div class="vcard vfront" id="vCard"></div>
+    </div>
+    <div class="vnav">
+      <button class="btn light" id="vPrev">← 이전</button>
+      <div class="vcount" id="vCount"></div>
+      <button class="btn light" id="vNext">다음 →</button>
+    </div>
+    <div class="vnav" style="margin-top:9px">
+      <button class="starbtn" id="vStar" title="헷갈림 표시">☆</button>
+      <button class="btn ghost" id="vFlip">뜻 보기 / 가리기</button>
+    </div>
+  </section>
+
+  <!-- ================= GRAMMAR ================= -->
+  <section class="tabpane" data-tab="grammar">
+    <div class="card tight">
+      <h2 style="margin:0">문법 18포인트 O/X</h2>
+      <p class="small muted" style="margin-top:6px">홍익대 11~18번은 ‘문장 하나에 ①②③④를 달고 어법상 부적절한 것’을 고르는 형식입니다. 아래 O/X로 그 판정을 연습합니다.</p>
+      <div class="card tight" style="margin:10px 0 0;background:#EEF2F8;border:none">
+        <div style="display:flex;justify-content:space-between;font-weight:800;color:var(--navy)">
+          <span>정답 <span id="gRight">0</span> / <span id="gTotal">0</span></span>
+          <span id="gRate" class="muted">—</span>
+        </div>
+        <div class="bar" style="margin-top:6px"><i id="gBar" style="width:0%"></i></div>
+        <div class="btnrow" style="justify-content:flex-end"><button class="btn sm light" id="gReset" style="flex:0 0 auto">기록 초기화</button></div>
+      </div>
+    </div>
+    <div id="gList"></div>
+  </section>
+
+  <!-- ================= EXAM ================= -->
+  <section class="tabpane" data-tab="exam">
+    <div id="examStart">
+      <div class="card">
+        <div class="kicker">PART 3</div>
+        <h2>동형 실전 모의고사</h2>
+        <p class="small">홍익대 실제 문제지와 <b>같은 구성·배점</b>으로 만든 40문항입니다. 기출 원문을 옮긴 것이 아니라 유형을 그대로 따른 자체 제작 문항입니다.</p>
+        <table>
+          <tr><th>구역</th><th>유형</th><th>문항</th><th>배점</th></tr>
+          <tr><td class="c">I</td><td>어휘 동의어</td><td class="c">1~10</td><td class="c">18.75</td></tr>
+          <tr><td class="c">II</td><td>문법(밑줄형)</td><td class="c">11~18</td><td class="c">15.00</td></tr>
+          <tr><td class="c">III</td><td>어휘 빈칸</td><td class="c">19~28</td><td class="c">18.75</td></tr>
+          <tr><td class="c">IV~VII</td><td>독해 4지문 × 3문항</td><td class="c">29~40</td><td class="c">22.50</td></tr>
+          <tr><td class="c">합계</td><td></td><td class="c">40</td><td class="c"><b>75.00</b></td></tr>
+        </table>
+        <div class="btnrow" style="margin-top:14px">
+          <button class="btn" id="startExam">70분 시작</button>
+        </div>
+        <div class="btnrow">
+          <button class="btn ghost" id="startWrong">오답만 다시 풀기</button>
+        </div>
+        <p class="tiny muted" id="wrongInfo" style="margin-top:8px"></p>
+      </div>
+      <div class="card tight">
+        <h3 style="margin-top:0">시험 운영 규칙</h3>
+        <ul class="clean small">
+          <li>I~III(어휘·문법 28문항)은 <b>30분</b> 안에 끝냅니다.</li>
+          <li>독해는 <b>지문당 10분</b>. 3문항 중 2문항 확보가 기본입니다.</li>
+          <li>오답 감점이 없으므로 <b>빈 문항 없이</b> 제출합니다.</li>
+          <li>70분이 지나면 자동 제출됩니다.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div id="examRun" style="display:none">
+      <div class="card tight" style="position:sticky;top:calc(58px + env(safe-area-inset-top));z-index:30">
+        <div class="qhead" style="margin-bottom:4px">
+          <span class="qnum" id="exNo">1</span>
+          <span class="muted small" id="exSec"></span>
+          <span class="timer" id="exTimer">70:00</span>
+        </div>
+        <div class="progressbar"><i id="exBar"></i></div>
+      </div>
+      <div class="card" id="exCard"></div>
+      <div class="btnrow">
+        <button class="btn light" id="exPrev">← 이전</button>
+        <button class="btn" id="exNext">다음 →</button>
+      </div>
+      <div class="btnrow">
+        <button class="btn ghost" id="exOmrToggle">답안지 보기</button>
+        <button class="btn gold" id="exSubmit">제출</button>
+      </div>
+      <div class="card" id="exOmrWrap" style="display:none">
+        <h3 style="margin-top:0">답안지</h3>
+        <div class="omr" id="exOmr"></div>
+      </div>
+    </div>
+
+    <div id="examResult" style="display:none"></div>
+  </section>
+
+  <!-- ================= SETTINGS ================= -->
+  <section class="tabpane" data-tab="settings">
+    <div class="card">
+      <h2>글자 크기</h2>
+      <p class="small muted">지문·문제·선지 글씨를 더 크게 볼 수 있습니다. 기본값도 큰 편입니다.</p>
+      <div class="chips">
+        <button class="chip" data-scale="0.94">보통</button>
+        <button class="chip on" data-scale="1">크게(기본)</button>
+        <button class="chip" data-scale="1.12">아주 크게</button>
+        <button class="chip" data-scale="1.24">최대</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>기록 백업 · 복원</h2>
+      <p class="small muted">학습 기록은 이 기기 브라우저(localStorage)에만 저장됩니다.</p>
+      <div class="btnrow"><button class="btn ghost" id="backup">JSON으로 내보내기</button></div>
+      <div class="btnrow"><label class="btn light" style="margin:0">JSON 가져오기<input type="file" id="restore" accept="application/json" style="display:none"></label></div>
+      <div class="btnrow"><button class="btn danger" id="resetAll">모든 기록 지우기</button></div>
+      <p class="tiny muted" id="storeInfo" style="margin-top:8px"></p>
+    </div>
+    <div class="card">
+      <h2>앱 정보</h2>
+      <p class="small">홍익대학교 서울캠퍼스 인문계열 편입영어 대비 · 2026년 11월 29일 제작.</p>
+      <ul class="clean small muted">
+        <li>시험 제원 근거: 홍익대 입학처 2026학년도 편입학 모집요강 15쪽(영어 40문항·각 1.875점·75점 만점·오답 감점 없음·TOEFL 형식) 및 공개 문제지 2025·2026 인문 A/B형 표지(‘40문항, 70분’).</li>
+        <li>모의고사 40문항은 <b>동형 모의고사</b>이며 기출 원문이 아닙니다. 홍익대는 정답을 공개하지 않습니다.</li>
+        <li>2027학년도 최종 모집요강은 2026-11-29 기준 미게시입니다. 원서접수 전 입학처에서 확인하세요.</li>
+        <li>합격 가능성·지원 전략은 비공식 참고 기준입니다.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs" id="tabs">
+  <button data-go="home" class="on"><span class="ic">🏠</span>홈</button>
+  <button data-go="tips"><span class="ic">📐</span>유형</button>
+  <button data-go="vocab"><span class="ic">📖</span>어휘</button>
+  <button data-go="grammar"><span class="ic">✏️</span>문법</button>
+  <button data-go="exam"><span class="ic">⏱️</span>실전</button>
+  <button data-go="settings"><span class="ic">⚙️</span>설정</button>
+</nav>
+
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+
+<script>
+const DATA = {"vocab":[{"w":"preordained","pos":"a.","mean":"미리 정해진, 예정된","tip":"pre(미리) + 오더(order) → 무대에 오르기 전에 이미 오더가 내려져 있는 운명","ex":"Even though she had no evidence, she believed that her future was preordained.","ko":"증거도 없었지만 그녀는 자신의 미래가 이미 정해져 있다고 믿었다.","syn":"destined, foreordained"},{"w":"buoyant","pos":"a.","mean":"활기찬, 들뜬 / (물건이) 잘 뜨는","tip":"보이(buoy=부표)가 물 위에 둥둥 → 기분이 부표처럼 떠 있는 활기찬 상태","ex":"The market remained buoyant despite the gloomy forecasts.","ko":"암울한 전망에도 불구하고 시장은 활기를 유지했다.","syn":"cheerful, resilient"},{"w":"contumacy","pos":"n.","mean":"완강한 불복종, 명령 거부","tip":"컨터머시 → ‘터무니없이’ 법정 명령을 거부하고 버티는 태도","ex":"His contumacy in the face of the court's order eventually cost him his licence.","ko":"법원 명령 앞에서도 완강히 버틴 탓에 그는 결국 면허를 잃었다.","syn":"defiance, recalcitrance"},{"w":"beckon","pos":"v.","mean":"손짓해 부르다, (길이) 유인하다","tip":"베이컨 냄새가 ‘베컨’ 하며 코를 손짓해 부른다","ex":"Other markets beckoned, and the young engineers left the declining port town.","ko":"다른 시장이 유혹했고, 젊은 기술자들은 쇠퇴하는 항구 도시를 떠났다.","syn":"summon, entice"},{"w":"interstice","pos":"n.","mean":"틈, 사이사이의 좁은 공간","tip":"인터(inter=사이) + 스티(sti) → 사이사이에 낀 스티커만 한 틈","ex":"The light came through the interstices between the boards of the old shed.","ko":"빛이 낡은 창고 판자 사이의 틈으로 새어 들어왔다.","syn":"gap, crevice"},{"w":"sepulchral","pos":"a.","mean":"무덤 같은, 음침한","tip":"세풀커(sepulcher=무덤)에서 나는 ‘크르렁’ 소리처럼 어둡고 음침한","ex":"His sepulchral voice made even a routine announcement sound like a warning.","ko":"그의 무덤 같은 목소리는 평범한 공지조차 경고처럼 들리게 했다.","syn":"gloomy, funereal"},{"w":"farcical","pos":"a.","mean":"우스꽝스러운, 소극(笑劇) 같은","tip":"파(far) + 시컬 → 웃음이 ‘파’ 하고 터지는 소극 장면","ex":"The trial descended into a farcical exchange of insults.","ko":"그 재판은 우스꽝스러운 욕설 주고받기로 전락했다.","syn":"absurd, ludicrous"},{"w":"edifying","pos":"a.","mean":"교화하는, 정신에 이로운","tip":"에디(edi)야, 파이(fy) 먹고 정신 차려 → 깨우쳐 주는 말","ex":"The lecture was edifying rather than entertaining, but nobody left early.","ko":"그 강의는 재미보다는 교훈적이었지만 아무도 일찍 나가지 않았다.","syn":"enlightening, instructive"},{"w":"diaphanous","pos":"a.","mean":"(천이) 비치는, 투명한","tip":"다이(dia=통과) + 파누스 → 다이아처럼 빛이 통과하는 얇은 천","ex":"A diaphanous curtain softened the harsh light of the afternoon.","ko":"비치는 커튼이 오후의 강한 빛을 부드럽게 만들었다.","syn":"sheer, translucent"},{"w":"tenebrous","pos":"a.","mean":"어둑어둑한, 음침한","tip":"테네브라(tenebra=어둠) → ‘테네’라는 지하 감옥처럼 어두운","ex":"The tenebrous corridors of the archive smelled of damp paper.","ko":"기록보관소의 어두운 복도에서는 축축한 종이 냄새가 났다.","syn":"shadowy, murky"},{"w":"unctuous","pos":"a.","mean":"(태도가) 미끈미끈한, 지나친 아첨의","tip":"엉큼(unctuous)한 기름(unctus) 같은 말투로 비벼대는 아첨","ex":"The salesman's unctuous manner convinced nobody in the room.","ko":"그 판매원의 미끈거리는 태도는 방 안의 누구도 설득하지 못했다.","syn":"oily, ingratiating"},{"w":"parvenu","pos":"n.","mean":"벼락출세자, 벼락부자","tip":"파리(Paris)에 새로 온(venu) 사람 → 파리 avenue 저택에 산 벼락부자","ex":"The old families resented the parvenu who bought their clubhouse.","ko":"그들의 클럽하우스를 사들인 벼락부자를 명문가들은 못마땅해했다.","syn":"upstart, nouveau riche"},{"w":"dudgeon","pos":"n.","mean":"분개, 노여움 (in high dudgeon)","tip":"덥석(dudgeon) 물건을 집어 던질 만큼 화가 난 상태","ex":"He left the meeting in high dudgeon after his proposal was rejected.","ko":"그는 제안이 거부되자 몹시 분개한 채 회의장을 떠났다.","syn":"indignation, resentment"},{"w":"prolepsis","pos":"n.","mean":"예기(예상 선취), 앞질러 말하기","tip":"프로(pro=앞) + 랩시스(lapsis=잡다) → 앞일을 미리 당겨 잡아 말하기","ex":"The novel opens with a prolepsis: the hero's death is announced on page one.","ko":"그 소설은 예기로 시작한다. 주인공의 죽음이 첫 쪽에서 예고된다.","syn":"anticipation, flash-forward"},{"w":"vassalage","pos":"n.","mean":"봉신의 신분, 예속","tip":"바살(vassal)이 영주 앞에 ‘바싹’ 엎드려 사는 신분","ex":"The treaty reduced the kingdom to virtual vassalage.","ko":"그 조약은 왕국을 사실상 예속 상태로 만들었다.","syn":"subjugation, servitude"},{"w":"salubrious","pos":"a.","mean":"건강에 좋은, 몸에 이로운","tip":"살(sal)이 좋아지는 → 피부와 몸에 좋은 공기","ex":"They moved to a salubrious district where the air was dry and clean.","ko":"그들은 공기가 건조하고 깨끗한 건강에 좋은 지역으로 이사했다.","syn":"wholesome, healthful"},{"w":"baneful","pos":"a.","mean":"해로운, 파괴적인","tip":"베인(bane) 상처 → 독초에 베인 자리처럼 해로운","ex":"The baneful effects of the subsidy outlasted the policy itself.","ko":"그 보조금의 해로운 영향은 정책 자체보다 오래 남았다.","syn":"harmful, pernicious"},{"w":"sallow","pos":"a.","mean":"(피부가) 누런, 창백한","tip":"살(low)이 빠져 노랗게 뜬 얼굴","ex":"Years in the mine had left him sallow and short of breath.","ko":"광산에서 보낸 세월은 그를 누렇게 뜨고 숨이 차게 만들었다.","syn":"pallid, wan"},{"w":"desecrate","pos":"v.","mean":"신성한 것을 더럽히다","tip":"데(dese) + 크레이트(crate) → 신성한 상자를 ‘데굴데굴’ 굴려 더럽히기","ex":"Vandals desecrated the chapel within a week of its restoration.","ko":"복원된 지 일주일 만에 훼손자들이 예배당을 더럽혔다.","syn":"defile, profane"},{"w":"dissension","pos":"n.","mean":"불화, 의견 충돌","tip":"디(di=갈라짐) + 센션(감정) → 감정이 갈라져 다투는 상태","ex":"Dissension within the committee delayed the report for months.","ko":"위원회 내부의 불화가 보고서를 몇 달이나 지연시켰다.","syn":"discord, disagreement"},{"w":"ascesis","pos":"n.","mean":"금욕 수행, 고행","tip":"아세시스 → ‘아, 세상 시스~’ 하며 욕망을 끊는 수행","ex":"The monk's ascesis consisted of silence, fasting, and manual labour.","ko":"그 수도승의 금욕 수행은 침묵과 단식, 육체노동으로 이루어졌다.","syn":"asceticism, austerity"},{"w":"osmosis","pos":"n.","mean":"삼투, (무의식적) 습득","tip":"오스모시스 → 물이 반투막을 스며들 듯 지식이 스며드는 것","ex":"Children pick up the local accent by osmosis rather than instruction.","ko":"아이들은 가르침이 아니라 무의식적 습득으로 그 지역 억양을 익힌다.","syn":"gradual absorption"},{"w":"catachresis","pos":"n.","mean":"(수사) 단어 오용, 그릇된 비유","tip":"카타(cata=반대) + 크레시스(사용) → 쓰임을 반대로 뒤집은 오용","ex":"Calling a spade a 'metaphysical shovel' is a harmless catachresis.","ko":"삽을 ‘형이상학적 삽’이라 부르는 것은 해롭지 않은 단어 오용이다.","syn":"misuse of a term"},{"w":"halcyon","pos":"a.","mean":"평온한, 행복했던 (halcyon days)","tip":"할시온 → 물총새가 바다를 잠잠하게 해 ‘할~’ 평화로운 시절","ex":"In later years she spoke of the halcyon summers before the war.","ko":"말년에 그녀는 전쟁 전의 평온했던 여름들을 이야기했다.","syn":"tranquil, peaceful"},{"w":"augur","pos":"v.","mean":"징조가 되다, 예고하다","tip":"아우구르 → 새의 날갯짓으로 미래를 점치던 로마 점쟁이","ex":"The sudden silence in the hall augured badly for the vote.","ko":"회장 안의 갑작스러운 정적은 투표에 나쁜 징조였다.","syn":"portend, forebode"},{"w":"besmirch","pos":"v.","mean":"더럽히다, 명예를 훼손하다","tip":"비(bes) + 스머지(smirch) → 잉크가 번지듯 얼룩지게 더럽히기","ex":"The scandal besmirched a reputation built over thirty years.","ko":"그 스캔들은 30년에 걸쳐 쌓은 명성을 더럽혔다.","syn":"tarnish, sully"},{"w":"furbelow","pos":"n.","mean":"(옷의) 주름 장식 / 겉치레","tip":"퍼(fur) + 빌로(below) → 치마 아래(below) 달랑거리는 모피 장식","ex":"Strip away the furbelows and the argument has no substance.","ko":"겉치레를 걷어 내면 그 논증에는 알맹이가 없다.","syn":"frill, ornament"},{"w":"prevarication","pos":"n.","mean":"얼버무림, 거짓말","tip":"프리(pre) + 바리(vari) → ‘바리바리’ 말을 바꿔 대며 얼버무리기","ex":"His answers were a masterpiece of prevarication: long, polite, and empty.","ko":"그의 대답은 얼버무림의 걸작이었다. 길고 공손하고 텅 비어 있었다.","syn":"evasion, equivocation"},{"w":"prognostication","pos":"n.","mean":"예측, 예고","tip":"프로(pro=미리) + 노스틱(알다) → 미리 알아 두는 것","ex":"Her prognostication that the boom would end in debt proved accurate.","ko":"호황이 빚으로 끝나리라는 그녀의 예측은 정확했다.","syn":"prediction, forecast"},{"w":"panegyrical","pos":"a.","mean":"칭송의, 찬양하는","tip":"판(pan=모두) + 아고라(모임) → 모든 사람 앞에서 칭송하는","ex":"The obituary was less a biography than a panegyrical essay.","ko":"그 추도문은 전기라기보다 칭송하는 글에 가까웠다.","syn":"laudatory, eulogistic"},{"w":"convivial","pos":"a.","mean":"사교적인, 즐겁게 어울리는","tip":"콘 + 비비(비비큐) → 다 같이 비비큐를 먹으며 즐거운","ex":"The conference ended with a convivial dinner that ran past midnight.","ko":"학회는 자정이 넘도록 이어진 즐거운 만찬으로 끝났다.","syn":"sociable, festive"},{"w":"captious","pos":"a.","mean":"트집 잡기 좋아하는, 꼬투리 잡는","tip":"캡(cap=잡다) → 남의 말에서 꼬투리만 캡(집어) 채는","ex":"A captious reader can find fault with any sentence, including this one.","ko":"트집 잡는 독자는 이 문장을 포함해 어떤 문장에서도 흠을 찾는다.","syn":"carping, fault-finding"},{"w":"demagogue","pos":"n.","mean":"선동 정치가","tip":"데모(demo=민중) + 고그(이끌다) → 데모 군중을 이끄는 사람","ex":"The demagogue promised everything and explained nothing.","ko":"그 선동가는 모든 것을 약속하고 아무것도 설명하지 않았다.","syn":"rabble-rouser"},{"w":"connoisseur","pos":"n.","mean":"감정가, 안목 있는 애호가","tip":"코(no) + 아서 → 코로 향을 맡아 와인을 감정하는 사람","ex":"A connoisseur of manuscripts can date a hand within a decade.","ko":"필사본 감정가는 필체만 보고 10년 단위로 연대를 추정한다.","syn":"expert, judge"},{"w":"scrupulous","pos":"a.","mean":"양심적인, 꼼꼼한","tip":"스크루(screw) 하나까지 조여 확인하는 꼼꼼함","ex":"The archive is scrupulous about recording every loan.","ko":"그 기록보관소는 모든 대출을 꼼꼼히 기록한다.","syn":"meticulous, conscientious"},{"w":"equanimity","pos":"n.","mean":"평정심, 침착","tip":"에콰(equal) + 아니미티(마음) → 마음이 평평하게 유지된 상태","ex":"She received the verdict with equanimity that astonished the court.","ko":"그녀는 법정이 놀랄 만큼 평정심을 잃지 않고 판결을 받아들였다.","syn":"composure, calmness"},{"w":"aplomb","pos":"n.","mean":"침착한 자신감","tip":"아, 플롬(펄쩍) 뛰지 않고 태연하게","ex":"He handled the hostile questions with practised aplomb.","ko":"그는 적대적인 질문들을 능숙한 침착함으로 처리했다.","syn":"poise, assurance"},{"w":"guile","pos":"n.","mean":"교활함, 술책","tip":"길(guile)게 꼬아 남을 속이는 솜씨","ex":"The treaty was won by guile rather than by force.","ko":"그 조약은 힘이 아니라 교활함으로 얻어졌다.","syn":"cunning, craft"},{"w":"insinuate","pos":"v.","mean":"넌지시 암시하다 / (서서히) 끼어들다","tip":"인(in) + 시누아(구부리다) → 구불구불 안으로 들어와 넌지시 암시하기","ex":"He insinuated that the data had been selected to support the conclusion.","ko":"그는 데이터가 결론을 뒷받침하도록 골라졌다고 넌지시 암시했다.","syn":"hint, imply"},{"w":"florid","pos":"a.","mean":"화려한, (얼굴이) 붉은","tip":"플로리다(florid) → 꽃(flor)이 만발한 듯 화려한","ex":"The senator's florid prose concealed a very simple proposal.","ko":"그 상원의원의 화려한 문체는 아주 단순한 제안을 감추고 있었다.","syn":"ornate, ruddy"},{"w":"perfunctory","pos":"a.","mean":"건성의, 형식적인","tip":"퍼 + 펑크(funct) → ‘퍼펑’ 하고 형식만 채우는","ex":"The inspection was perfunctory: two signatures, no visit.","ko":"그 점검은 형식적이었다. 서명 두 개, 방문은 없었다.","syn":"cursory, token"},{"w":"desultory","pos":"a.","mean":"두서없는, 산만한","tip":"데(di) + 설트(뛰다) → 여기저기 뛰어다니며 갈피를 못 잡는","ex":"They kept up a desultory conversation while waiting for the results.","ko":"그들은 결과를 기다리며 두서없는 대화를 이어 갔다.","syn":"disconnected, random"},{"w":"ineluctable","pos":"a.","mean":"피할 수 없는, 불가피한","tip":"인(in) + 이럭트(빠져나오다) + 어블 → 빠져나올 수 없는","ex":"The report treated climate adaptation as an ineluctable cost.","ko":"그 보고서는 기후 적응을 피할 수 없는 비용으로 다루었다.","syn":"inevitable, unavoidable"},{"w":"abjure","pos":"v.","mean":"(맹세하고) 버리다, 포기하다","tip":"아브(ab=떠나) + 주어(jure=맹세) → 맹세를 떠나 버리기","ex":"The witness was asked to abjure his earlier statement in open court.","ko":"그 증인은 공개 법정에서 이전 진술을 버리라고 요구받았다.","syn":"renounce, forswear"},{"w":"relinquish","pos":"v.","mean":"포기하다, 놓아 주다","tip":"릴(re) + 링크(linqu=떠나다) → 쥔 링크를 놓아 버리기","ex":"The company refused to relinquish control of the port.","ko":"그 회사는 항구의 통제권을 포기하기를 거부했다.","syn":"surrender, give up"}],"grammar":[{"name":"주어-동사 수일치","rules":["each of / one of + 복수명사는 단수 동사.","A along with B, A as well as B → 동사는 A에 맞춘다.","the number of + 복수(단수 동사) ↔ a number of + 복수(복수 동사)."],"ox":[{"m":"O","s":"Each of the paintings was acquired before 1900."},{"m":"X","s":"One of the reasons for the delay were the missing permits."}]},{"name":"부사절의 시제","rules":["시간·조건의 부사절(until, when, before, if)에서는 미래를 현재로 쓴다.","주절이 미래완료면 부사절은 현재완료."],"ox":[{"m":"O","s":"We will wait here until the results are announced."},{"m":"X","s":"The committee will not vote until every member will have read the file."}]},{"name":"병렬구조","rules":["and·or·but으로 이어진 요소는 형태를 맞춘다.","to부정사와 동명사를 섞지 않는다."],"ox":[{"m":"O","s":"The job requires patience, accuracy, and a strong memory for detail."},{"m":"X","s":"The program is designed to reduce costs and improving safety."}]},{"name":"관계대명사","rules":["사람은 who/whom, 사물은 which/that.","전치사 + 관계대명사 뒤에는 whom/which, that은 불가."],"ox":[{"m":"O","s":"The scholar with whom she corresponded lived in Vienna."},{"m":"X","s":"The theory in that he believed has been abandoned."}]},{"name":"관계대명사 계속적 용법","rules":["계속적 용법의 which는 앞 절 전체를 받는다.","that은 계속적 용법에 쓰지 않는다."],"ox":[{"m":"O","s":"The experiment failed, which surprised nobody in the lab."},{"m":"X","s":"The museum closed early, that disappointed the visitors."}]},{"name":"대명사 격과 일치","rules":["전치사 뒤·동사 뒤 목적격(me, him, whom).","one/ones, it/them의 지시 대상 일치."],"ox":[{"m":"O","s":"Between you and me, the plan has no chance."},{"m":"X","s":"The new rules are stricter than them announced last year."}]},{"name":"가정법","rules":["가정법 과거: If + 주어 + were/과거형, 주어 + would.","가정법 과거완료: had p.p. … would have p.p."],"ox":[{"m":"O","s":"If the archive were open on Sundays, I would finish the survey."},{"m":"X","s":"If he would have studied the map, he would not have taken the wrong road."}]},{"name":"도치와 강조","rules":["부정어(Not until, Never, Hardly)가 문두에 오면 조동사-주어 도치.","Only after + 절, 뒤 주절도 도치."],"ox":[{"m":"O","s":"Not until the war ended did the port recover its trade."},{"m":"X","s":"Never the committee has approved such a request."}]},{"name":"분사구문","rules":["분사구문의 의미상 주어는 주절의 주어와 같아야 한다.","수동 관계면 being p.p. / p.p."],"ox":[{"m":"O","s":"Having read the report, the minister cancelled the visit."},{"m":"X","s":"Walking through the gallery, the paintings seemed to follow me."}]},{"name":"to부정사와 동명사","rules":["stop/remember/forget/try는 뒤 형태에 따라 뜻이 달라진다.","전치사 뒤에는 동명사."],"ox":[{"m":"O","s":"She stopped to check the figures before signing."},{"m":"X","s":"He insisted on to review the contract himself."}]},{"name":"수동태","rules":["자동사는 수동태 불가(occur, happen, consist, appear).","by 이외의 전치사가 오는 수동태에 주의."],"ox":[{"m":"O","s":"The accident occurred shortly after the signal failed."},{"m":"X","s":"The change was consisted of three separate measures."}]},{"name":"비교구문","rules":["than any other + 단수명사(최상급 의미).","the more ~ the more ~"],"ox":[{"m":"O","s":"The city is larger than any other in the region."},{"m":"X","s":"This method is more efficient than any other methods available."}]},{"name":"접속사와 전치사","rules":["although + 절 ↔ despite + 명사(구).","because of + 명사, because + 절."],"ox":[{"m":"O","s":"Despite the shortage of funds, the project continued."},{"m":"X","s":"Although the lack of evidence, the charge was upheld."}]},{"name":"부사의 위치","rules":["빈도부사는 일반동사 앞, be동사 뒤.","hardly·scarcely는 ‘거의 ~않다’로 문장 전체를 부정."],"ox":[{"m":"O","s":"The students always submit their drafts on Friday."},{"m":"X","s":"The witness hardly could remember the licence plate."}]},{"name":"관사","rules":["the + 형용사 = 복수 보통명사(the poor).","서수·최상급·유일물에는 the."],"ox":[{"m":"O","s":"The policy was designed to protect the elderly."},{"m":"X","s":"He was elected as the chairman for second time."}]},{"name":"동명사의 의미상 주어","rules":["동명사 앞 의미상 주어는 소유격 또는 목적격.","문장 주어와 다를 때 반드시 표시."],"ox":[{"m":"O","s":"I object to his signing the contract without a review."},{"m":"X","s":"The committee approved to postpone the vote."}]},{"name":"혼동 형용사","rules":["sensible(분별 있는) ↔ sensitive(민감한).","economic(경제의) ↔ economical(절약하는)."],"ox":[{"m":"O","s":"It was a sensible decision to postpone the launch."},{"m":"X","s":"She is very sensible to criticism of her work."}]},{"name":"시제 일치와 현재완료","rules":["since + 과거 시점 → 주절 현재완료.","과거의 특정 시점(yesterday, last year)과 현재완료는 함께 쓰지 않는다."],"ox":[{"m":"O","s":"The library has expanded its collection since 2019."},{"m":"X","s":"The report has been published last Friday."}]}],"sections":[{"id":"I","label":"I","short":"어휘 동의어","instr":"Choose the one that is closest in meaning to the underlined word.","points":"1~10","passage":null,"items":[{"no":1,"text":"The committee's decision was [[preordained]] long before the hearing began, and the testimony changed nothing.","stem":null,"box":null,"options":["improvised","postponed","predetermined","contested"],"answer":3,"key":"hearings(청문회)가 시작되기도 전에 결정이 ‘미리 정해져’ 있었다는 문맥이므로 **predetermined**(미리 정해진)입니다.","why":["① improvised(즉석에서 만든): 청문회 전에 이미 정해졌다는 문맥과 정반대입니다.","② postponed(연기된): 결정의 시점이 아니라 ‘이미 내려진 상태’를 말하고 있습니다.","③ predetermined: pre(미리) + determine(정하다) — 정답.","④ contested(이의가 제기된): 뒤 절의 ‘증언도 아무것도 바꾸지 못했다’와 연결되지 않습니다."],"trap":"pre-가 붙은 단어는 ‘미리’라는 시간 표지입니다. 문장에 before가 있으면 pre- 단어가 정답일 확률이 높습니다."},{"no":2,"text":"Her [[buoyant]] temperament made her the natural host of the department's Friday gatherings.","stem":null,"box":null,"options":["dejected","cautious","cheerful","arrogant"],"answer":3,"key":"‘모임의 자연스러운 주최자’가 될 수 있는 기질이므로 **cheerful**(활기찬)입니다. buoyant는 물체가 ‘잘 뜨는’에서 ‘기분이 들뜬’으로 확장된 단어입니다.","why":["① dejected(낙담한): 모임을 이끄는 사람의 기질로 맞지 않습니다.","② cautious(조심스러운): 성격의 밝기와 관련이 없습니다.","③ cheerful: 정답.","④ arrogant(오만한): 활기와는 다른 부정적 평가입니다."],"trap":"buoyant를 ‘부력’으로만 외우면 형용사 문맥에서 멈춥니다. 사람에 쓰이면 ‘들뜬·활기찬’, 시장에 쓰이면 ‘활황의’입니다."},{"no":3,"text":"The clerk's [[contumacy]] finally exhausted the patience of the magistrate, who had warned him three times.","stem":null,"box":null,"options":["diligence","eloquence","confusion","defiance"],"answer":4,"key":"세 번 경고받고도 따르지 않아 판사의 인내를 소진시켰다는 문맥이므로 **defiance**(불복종)입니다.","why":["① diligence(근면): 경고를 세 번 받는 상황과 맞지 않습니다.","② eloquence(웅변): 법정 태도와 무관합니다.","③ confusion(혼란): 고의로 버티는 태도와 다릅니다.","④ defiance: 정답."],"trap":"contumacy·contumely·contumacious는 모두 ‘버티고 무시하는’ 계열입니다. 경고·명령·법정이 함께 나오면 이 단어를 의심하세요."},{"no":4,"text":"The promise of cheap land [[beckoned]] thousands of settlers westward in the 1870s.","stem":null,"box":null,"options":["repelled","delayed","puzzled","attracted"],"answer":4,"key":"값싼 땅이라는 약속이 정착민을 서쪽으로 ‘불러들였다’는 뜻이므로 **attracted**입니다.","why":["① repelled(쫓아냈다): 수천 명이 이동한 결과와 반대입니다.","② delayed(지연시켰다): 이동을 늦춘 것이 아니라 이끌었습니다.","③ puzzled(혼란스럽게 했다): 이동의 원인이 될 수 없습니다.","④ attracted: 정답."],"trap":"beckon은 손짓으로 부르는 동작입니다. ‘사람이 목적지로 간다’는 결과가 있으면 ‘유인하다’로 읽습니다."},{"no":5,"text":"Dust had settled in every [[interstice]] of the old clock, and the gears would no longer turn.","stem":null,"box":null,"options":["gear","dial","gap","spring"],"answer":3,"key":"먼지가 스며들어 기어가 돌지 못하게 된 ‘틈’이므로 **gap**입니다.","why":["① gear(기어): 먼지가 끼는 대상이 아니라 움직이지 못하는 부품입니다.","② dial(문자판): 시계의 겉면으로 먼지가 ‘모든’ 곳에 낄 공간이 아닙니다.","③ gap: 정답.","④ spring(태엽): 틈의 뜻이 없습니다."],"trap":"inter-(사이)가 들어간 단어는 ‘사이·틈’ 계열입니다. interstice·interlude·interim을 함께 묶으세요."},{"no":6,"text":"The [[sepulchral]] lighting of the cellar made the wine racks look like rows of tombs.","stem":null,"box":null,"options":["gloomy","brilliant","festive","flickering"],"answer":1,"key":"와인 선반이 ‘무덤 줄’처럼 보였다는 비유가 있으므로 **gloomy**(음침한)입니다.","why":["① gloomy: 정답.","② brilliant(눈부신): 무덤 비유와 반대입니다.","③ festive(축제의): 분위기와 정반대입니다.","④ flickering(깜빡이는): 빛의 움직임이지 어둑함의 정도가 아닙니다."],"trap":"비유(like tombs)가 있으면 그 비유의 정서를 형용사의 뜻으로 잡으면 됩니다."},{"no":7,"text":"What was meant as a solemn ceremony turned [[farcical]] when the microphone failed and the mayor fell off the platform.","stem":null,"box":null,"options":["dignified","brief","absurd","tense"],"answer":3,"key":"엄숙하려던 의식이 마이크 고장과 시장의 추락으로 ‘우스꽝스럽게’ 변했다는 뜻이므로 **absurd**입니다.","why":["① dignified(위엄 있는): turn(변했다)의 결과가 아닙니다.","② brief(짧은): 사건의 성격이 아니라 길이를 말합니다.","③ absurd: 정답.","④ tense(긴장된): 웃음이 나는 상황과 다릅니다."],"trap":"turn + 형용사는 ‘결과 상태’입니다. 앞절의 solemn과 반대되는 형용사를 고르면 됩니다."},{"no":8,"text":"The lecturer's digressions were [[edifying]] but they ruined the schedule.","stem":null,"box":null,"options":["offensive","irrelevant","tedious","instructive"],"answer":4,"key":"but 뒤에서 ‘일정을 망쳤다’고 했으므로 앞은 긍정적 평가여야 합니다. **instructive**(교훈적인)가 맞습니다.","why":["① offensive(불쾌한): but로 대조할 긍정 평가가 아닙니다.","② irrelevant(무관한): 탈선(digression)의 성질은 맞지만 edifying의 뜻은 아닙니다.","③ tedious(지루한): 긍정 평가가 아니어서 but의 대조가 성립하지 않습니다.","④ instructive: 정답."],"trap":"but 앞뒤는 평가의 방향이 반대입니다. 앞이 긍정이면 뒤는 부정, 뒤가 부정이면 앞은 긍정입니다."},{"no":9,"text":"The agent's [[unctuous]] praise made even the eager buyer uncomfortable.","stem":null,"box":null,"options":["sincere","sparse","hostile","flattering"],"answer":4,"key":"칭찬이 구매자마저 불편하게 만들었다는 문맥이므로 ‘지나치게 아첨하는’ **flattering**입니다.","why":["① sincere(진실한): 불편함의 원인이 될 수 없습니다.","② sparse(드문): praise와 결이 맞지 않습니다.","③ hostile(적대적인): 칭찬이라는 단어와 모순입니다.","④ flattering: 정답."],"trap":"unctuous는 ‘기름 같은’ → ‘말투가 미끈거리는’입니다. 칭찬·태도와 함께 나오면 부정적 뉘앙스를 잡으세요."},{"no":10,"text":"The [[parvenu]] built a mansion he could not afford to heat and hired a coach he never used.","stem":null,"box":null,"options":["upstart","aristocrat","hermit","creditor"],"answer":1,"key":"감당 못 할 저택과 쓰지 않는 마차로 과시하는 ‘벼락출세자’이므로 **upstart**입니다.","why":["① upstart: 정답.","② aristocrat(귀족): 대대로 이어진 신분이라 과시의 대상이 다릅니다.","③ hermit(은둔자): 저택과 마차를 사는 사람과 반대입니다.","④ creditor(채권자): 신분을 가리키는 말이 아닙니다."],"trap":"parvenu·upstart·nouveau riche는 한 묶음입니다. ‘갑자기 + 과시’가 보이면 이 묶음입니다."}]},{"id":"II","label":"II","short":"문법","instr":"Choose the word that is grammatically most inappropriate.","points":"11~18","passage":null,"items":[{"no":11,"text":"The collection of letters ①that was discovered in the attic ②have been donated to the library, ③where scholars will be able to consult ④them from next spring.","stem":null,"box":null,"options":["① that","② have been donated","③ where","④ them"],"answer":2,"key":"주어는 **The collection**(단수)이고 of letters는 수식어입니다. 따라서 **has been donated**여야 합니다.","why":["① that은 선행사 the collection of letters를 받는 주격 관계대명사로 맞습니다.","② 주어가 단수 The collection인데 복수동사 have를 썼으므로 오류.","③ where는 장소 선행사 the library를 받는 관계부사로 맞습니다.","④ consult의 목적어로 letters를 받는 them이 맞습니다."],"trap":"「X of Y」 주어에서 동사는 X에 맞춥니다. of 뒤 명사에 동사를 끌려가게 만드는 것이 홍익대 11~18번의 단골 함정입니다."},{"no":12,"text":"The committee will not release the report ①until each member ②will have signed the confidentiality form, ③which was circulated ④only yesterday.","stem":null,"box":null,"options":["① until","② will have signed","③ which","④ only yesterday"],"answer":2,"key":"until이 이끄는 시간 부사절에서는 미래를 현재(완료)로 씁니다. **has signed**여야 합니다.","why":["① until은 ‘~할 때까지’의 접속사로 맞습니다.","② 부사절 안에 will을 쓸 수 없으므로 오류.","③ which는 앞 절 전체가 아니라 the confidentiality form을 받는 계속적 용법으로 맞습니다.","④ only yesterday는 과거 시점 부사로 was circulated와 맞습니다."],"trap":"until·when·before·if 뒤에서 will이 보이면 먼저 의심하세요. 홍익대는 2025·2026학년도 모두 이 포인트를 냈습니다."},{"no":13,"text":"The new curriculum ①is intended to strengthen writing skills, ②to encourage independent research, and ③fostering habits of ④careful reading.","stem":null,"box":null,"options":["① is intended to strengthen","② to encourage","③ fostering","④ careful reading"],"answer":3,"key":"to strengthen … to encourage … and (to) **foster**로 to부정사 병렬이어야 합니다.","why":["① is intended to + 원형으로 맞습니다.","② to encourage는 앞의 to strengthen와 병렬로 맞습니다.","③ and 뒤에서 갑자기 동명사가 되어 병렬이 깨졌으므로 오류.","④ habits of careful reading은 명사구로 맞습니다."],"trap":"and 앞의 마지막 요소 형태를 먼저 확인하세요. 세 개 이상 나열되면 반드시 첫 요소의 형태를 기준으로 맞춥니다."},{"no":14,"text":"The theory ①in which he built his career ②was abandoned by the 1980s, ③although he continued to teach it ④with great conviction.","stem":null,"box":null,"options":["① in which","② was abandoned","③ although","④ with great conviction"],"answer":1,"key":"build one's career **on** a theory이므로 전치사가 **on which**여야 합니다.","why":["① build a career on a theory — 전치사가 in이므로 오류.","② the theory를 주어로 한 수동태 과거형으로 맞습니다.","③ 양보의 접속사 although 뒤에 절이 와서 맞습니다.","④ 전치사구 부사어로 맞습니다."],"trap":"전치사+관계대명사 문항은 동사와의 결합(build on, rely on, account for)을 봅니다. 전치사만 따로 외우면 틀립니다."},{"no":15,"text":"The proposal ①has little chance of ②being approved by a committee ③that rarely meets, between you and ④I.","stem":null,"box":null,"options":["① has little chance","② being approved","③ that rarely meets","④ I"],"answer":4,"key":"전치사 between의 목적어이므로 목적격 **me**가 맞습니다. ④ I는 주격이라 오류입니다.","why":["① 주어 The proposal(단수)에 맞춘 단수 표현 has little chance로 맞습니다.","② 전치사 of 뒤 동명사 수동형 being approved로 맞습니다.","③ 선행사 a committee(단수)를 받는 주격 관계대명사 that과 단수동사 meets가 맞습니다.","④ between은 전치사이므로 목적격 me가 와야 하는데 주격 I를 썼으므로 오류."],"trap":"Between you and me는 and 뒤라도 격은 전치사가 결정합니다. 문장 끝에 숨어 있는 이 지점을 놓치기 쉽습니다."},{"no":16,"text":"I wish the committee ①would have consulted ②us before ③announcing the decision ④to the press.","stem":null,"box":null,"options":["① would have consulted","② us","③ announcing","④ to the press"],"answer":1,"key":"wish 뒤에는 가정법 과거완료(**had consulted**)를 써서 과거 사실의 아쉬움을 나타냅니다.","why":["① wish + would have p.p.는 쓰지 않으므로 오류.","② consult의 목적어로 목적격 us가 맞습니다.","③ 전치사 before 뒤 동명사로 맞습니다.","④ announce something to somebody — 전치사 to가 맞습니다."],"trap":"wish 뒤 형태는 시제로 결정됩니다. 현재의 아쉬움은 과거형, 과거의 아쉬움은 had p.p.입니다."},{"no":17,"text":"①Not until the final page ②the reader learns ③who had written ④the anonymous letter.","stem":null,"box":null,"options":["① Not until","② the reader learns","③ who had written","④ the anonymous letter"],"answer":2,"key":"부정어 Not until이 문두에 왔으므로 조동사 도치가 필요합니다. **does the reader learn**이어야 합니다.","why":["① Not until이 문두에 오는 강조 구문 자체는 맞습니다.","② 도치가 일어나지 않았으므로 오류.","③ 간접의문문 어순(who had written)으로 맞습니다.","④ 목적어 명사구로 맞습니다."],"trap":"Not until / Never / Hardly / Little이 문두에 오면 ‘조동사 + 주어 + 동사’입니다. 도치 문항은 어순만 보면 됩니다."},{"no":18,"text":"The new terminal is ①larger than ②any other terminal in the region and ③serves twice as many passengers ④than the old one.","stem":null,"box":null,"options":["① larger than","② any other terminal","③ serves","④ than the old one"],"answer":4,"key":"「배수 + as many + 복수명사 + **as**」 구문이므로 ④는 **as** the old one이어야 합니다.","why":["① 비교급 larger + than으로 맞습니다.","② any other 뒤 단수명사 terminal로 맞습니다(최상급 의미).","③ 주어 The new terminal(단수)에 맞춘 serves로 맞습니다.","④ twice as many passengers **as**가 짝을 이루므로 than은 오류."],"trap":"배수 표현은 as ~ as 짝입니다. twice as many / three times as much 뒤에는 반드시 as가 옵니다."}]},{"id":"III","label":"III","short":"어휘 빈칸","instr":"Choose the one that is most suitable for the blank.","points":"19~28","passage":null,"items":[{"no":19,"text":"The minister's statement was deliberately __________: it could be read as either a promise or a threat.","stem":null,"box":null,"options":["candid","equivocal","redundant","emphatic"],"answer":2,"key":"콜론 뒤에서 ‘약속으로도 위협으로도 읽힌다’고 설명하므로 **equivocal**(의미가 애매한)입니다.","why":["① candid(솔직한): 두 가지로 읽힌다는 설명과 반대입니다.","② equivocal: 정답.","③ redundant(중복된): 의미의 이중성이 아니라 반복의 문제입니다.","④ emphatic(강조하는): 강조하면 애매함이 줄어듭니다."],"trap":"콜론(:) 뒤는 앞 문장의 설명입니다. 빈칸의 형용사는 설명과 같은 방향이어야 합니다."},{"no":20,"text":"Far from being __________, the reforms preserved every privilege they claimed to abolish.","stem":null,"box":null,"options":["gradual","costly","popular","radical"],"answer":4,"key":"Far from A, B에서 B는 ‘특권을 그대로 두었다’이므로 A는 ‘급진적’이어야 합니다. **radical**입니다.","why":["① gradual(점진적): 점진적이었다면 특권이 남은 것이 모순이 아닙니다.","② costly(비싼): 특권 보존과 대조를 이루지 않습니다.","③ popular(인기 있는): 대조의 축이 아닙니다.","④ radical: 정답."],"trap":"Far from ~은 ‘~은커녕/결코 ~이 아닌’입니다. 뒤 절의 사실과 반대되는 형용사를 고릅니다."},{"no":21,"text":"The evidence was __________: two documents supported the claim while twenty contradicted it.","stem":null,"box":null,"options":["marginal","overwhelming","conclusive","unanimous"],"answer":1,"key":"2대 20이면 지지 증거는 ‘변변치 못한’ 수준이므로 **marginal**입니다.","why":["① marginal: 정답.","② overwhelming(압도적인): 2대 20의 방향과 반대입니다.","③ conclusive(결정적인): 결정적이면 반대 증거가 20개일 수 없습니다.","④ unanimous(만장일치의): 증거가 갈렸으므로 아닙니다."],"trap":"콜론 뒤의 수치가 빈칸의 답을 정합니다. 숫자를 반드시 세고 고르세요."},{"no":22,"text":"Because the archives were __________, historians had to reconstruct the sequence of events from merchants' letters.","stem":null,"box":null,"options":["fragmentary","voluminous","accessible","authentic"],"answer":1,"key":"기록이 ‘조각조각’ 남아 다른 자료로 재구성해야 했다는 뜻이므로 **fragmentary**입니다.","why":["① fragmentary: 정답.","② voluminous(방대한): 방대하면 재구성이 오히려 쉬워집니다.","③ accessible(접근 가능한): 접근이 쉬우면 다른 자료로 대체할 이유가 없습니다.","④ authentic(진본의): 진본 여부는 재구성의 이유가 아닙니다."],"trap":"because 절이 원인, 주절이 결과입니다. ‘재구성했다’는 결과를 낳는 원인을 고르세요."},{"no":23,"text":"The report was praised for its __________ tone: it described the failures in detail without assigning blame to anyone.","stem":null,"box":null,"options":["polemical","obsequious","flippant","dispassionate"],"answer":4,"key":"책임을 묻지 않고 실패를 기술했다는 설명이므로 **dispassionate**(감정을 배제한)입니다.","why":["① polemical(논쟁적인): 책임 공방이 없었다는 설명과 반대입니다.","② obsequious(아첨하는): 대상이 사람이 아니라 태도의 냉정함입니다.","③ flippant(경박한): 실패를 상세히 기술한 진지함과 맞지 않습니다.","④ dispassionate: 정답."],"trap":"tone을 묻는 어휘 문항은 콜론 뒤 설명이 곧 정의입니다."},{"no":24,"text":"The treaty's wording was so __________ that both governments claimed victory the next morning.","stem":null,"box":null,"options":["ambiguous","rigid","terse","generous"],"answer":1,"key":"양쪽 모두 승리를 주장할 수 있었던 것은 문구가 ‘애매했기’ 때문이므로 **ambiguous**입니다. (wording was so ambiguous that ~)","why":["① ambiguous: 정답.","② rigid(엄격한): 엄격하면 해석이 갈리지 않습니다.","③ terse(간결한): 간결함이 이중 해석을 만들지는 않습니다.","④ generous(관대한): 조약 문구의 성질과 맞지 않습니다."],"trap":"so ~ that 구문은 ‘정도 → 결과’입니다. 결과(양쪽 승리 주장)를 가능하게 하는 정도를 고릅니다."},{"no":25,"text":"Her reputation rested less on originality than on the __________ care with which she verified every citation.","stem":null,"box":null,"options":["scrupulous","casual","ostentatious","grudging"],"answer":1,"key":"인용을 하나하나 확인한 ‘꼼꼼한’ 주의력이므로 **scrupulous**입니다.","why":["① scrupulous: 정답.","② casual(무심한): 확인 작업과 정반대입니다.","③ ostentatious(과시하는): 조용한 검증 작업과 맞지 않습니다.","④ grudging(마지못한): 태도의 성질이 아닙니다."],"trap":"less A than B는 ‘A라기보다 B’입니다. 강조되는 쪽은 B입니다."},{"no":26,"text":"What began as a local dispute __________ into a national controversy within a week.","stem":null,"box":null,"options":["subsided","receded","lingered","escalated"],"answer":4,"key":"지역 분쟁이 일주일 만에 전국적 논쟁으로 ‘확대되었다’는 뜻이므로 **escalated**입니다.","why":["① subsided(가라앉았다): 규모가 커졌다는 결과와 반대입니다.","② receded(물러갔다): 확대와 반대입니다.","③ lingered(질질 끌었다): 규모의 변화가 아니라 시간의 지속입니다.","④ escalated: 정답."],"trap":"local → national처럼 규모가 커지는 표지가 있으면 escalate·mushroom을 의심하세요."},{"no":27,"text":"The ruins are all that __________ of a city that once controlled the entire coast.","stem":null,"box":null,"options":["resist","recall","remain","record"],"answer":3,"key":"‘남아 있는 전부’라는 뜻의 관용 구문 all that **remain**입니다.","why":["① resist(저항하다): 폐허가 저항한다는 뜻이 되지 않습니다.","② recall(기억해 내다): 폐허가 기억한다는 표현은 문맥에 없습니다.","③ remain: 정답. 주어 the ruins가 복수이므로 remain.","④ record(기록하다): ‘남아 있는 것’이라는 뜻이 없습니다."],"trap":"all that remains/remain은 ‘남은 전부’입니다. 주어가 복수(the ruins)면 remain입니다."},{"no":28,"text":"His account is __________ with details that no witness could possibly have observed from the street.","stem":null,"box":null,"options":["devoid","riddled","consistent","sparse"],"answer":2,"key":"목격할 수 없는 세부가 ‘가득하다’는 뜻이므로 be riddled with(~로 가득하다)입니다.","why":["① devoid of(~이 없는): 전치사도 of이고 뜻도 반대입니다.","② riddled: 정답.","③ consistent with(~와 일치하는): 세부가 많다는 뜻이 아닙니다.","④ sparse(드문): details가 가득하다는 뉘앙스와 반대입니다."],"trap":"전치사가 답을 가르는 문항입니다. riddled with / devoid of / consistent with를 한 묶음으로 외우세요."}]},{"id":"IV","label":"IV","short":"독해","instr":"Read the following passage and answer the questions.","points":"29~31","passage":"Modern readers treat the footnote as furniture of the page, but it is a recent invention, and its history shows how scholarly authority was rebuilt in the early modern period. Before the printed book, explanation lived in the margin. A medieval manuscript would carry glosses added by hands other than the copyist's, and a reader could not always tell whether a marginal comment came from the author, a commentator, or a later owner who happened to have borrowed the volume. Authority was visible but unattributable: the page showed that a claim was supported, yet not by whom.\nThe printed book changed the geometry of the page. In the sixteenth century, printers began to separate text from commentary, setting the latter in smaller type below a rule at the foot of the page. The foot of the page was already the least valuable part of the sheet, where signatures and catchwords sat; putting commentary there announced, quietly but unmistakably, that the notes were secondary. What had been a claim about authority became a claim about hierarchy: the argument above, the warrant for it below.\nThe consequences were not only typographic. Once a note had a fixed address on the page, it could be checked. A footnote that cited a book, a chapter, and a page invited the reader to walk to the shelf, open the volume, and confirm that the quoted words existed. [A] This invitation produced a new kind of scholarly reader, one who distrusted a claim until its pedigree had been inspected, and a new kind of scholarly writer, one who wrote with the inspection already in mind. [B] The note was not merely a record of reading; it was a promise that the reading could be repeated.\nThe eighteenth century thinned out this apparatus. Publishers worried about cost moved notes to the end of the volume, where they were harder to consult and easy to ignore. [C] Readers complained, but the endnote survived because it served a second purpose: it displayed learning without interrupting the argument. [D] The modern citation, with its standard formats, descends from both practices, the promise of verification and the display of diligence.\nIt is tempting to think that digital publishing has made the footnote obsolete, since a hyperlink appears to do the same work more efficiently. But a link and a note are not the same instrument. A link points to a location, which may change or vanish; a note makes a claim about a source that must be identified precisely enough to survive the decay of any particular copy. The difference matters most where it is least visible: in the authority a reader is willing to grant a sentence that carries no mark at all.","items":[{"no":29,"text":null,"stem":"Which of the following is closest in meaning to the word 'warrant' as used in the passage?","box":null,"options":["a legal permission","a printed receipt","a reason or justification","a warning of danger"],"answer":3,"key":"‘the argument above, the warrant for it below’에서 warrant는 지면 아래에 놓인 각주가 위의 논증에 제공하는 **근거**를 뜻합니다.","why":["① a legal permission(법적 허가): 각주는 허가 문서가 아닙니다.","② a printed receipt(영수증): 지면 배치와 무관합니다.","③ a reason or justification: 정답.","④ a warning of danger(위험 경고): 문맥에 위험의 요소가 없습니다."],"trap":"warrant는 명사로 ‘영장’이라는 뜻이 먼저 떠오르지만, 학술 문맥에서는 ‘근거·정당화’입니다."},{"no":30,"text":null,"stem":"Which of the following is most appropriate for the sentence below to be inserted in?","box":"That is, the reader could see, at the bottom of the page, what the author had actually read.","options":["① [A]","② [B]","③ [C]","④ [D]"],"answer":1,"key":"삽입 문장의 That is는 바로 앞 내용을 ‘다시 말해’ 풀어 주는 표지입니다. 앞 문장은 각주가 책·장·쪽을 지목해 독자가 서가에서 확인하게 만든다고 했고, 삽입 문장은 그 결과를 ‘지면 아래에서 저자가 실제로 읽은 것을 볼 수 있었다’로 정리합니다. 뒤 문장의 This invitation도 이 정리된 내용을 받습니다.","why":["① [A]: 앞 문장의 ‘확인하러 가게 했다’를 바로 받아 풀어 주고, 뒤의 This invitation이 이를 이어받으므로 적절합니다.","② [B]: 앞의 ‘새로운 독자·저자’를 받는 자리라 ‘다시 말해 지면 아래에서…’가 어색합니다.","③ [C]: 18세기 각주 이동을 설명하는 단락 첫머리라 ‘지면 아래’라는 표현이 이미 성립하지 않습니다.","④ [D]: 각주와 미주 두 관행을 모두 언급한 뒤라 ‘지면 아래’로 한정할 수 없습니다."],"trap":"삽입 문장의 지시어(That is, this, such)와 앞뒤 문장의 연결을 확인하세요. 단락 첫머리에는 앞 절이 없어 ‘다시 말해’가 성립하지 않습니다."},{"no":31,"text":null,"stem":"Which of the following is most likely to be inferred from the passage?","box":null,"options":["Endnotes were abandoned because readers refused to consult them.","A citation is valuable because it lets another person verify the reading.","Medieval marginal glosses were more reliable than printed footnotes.","Digital links have replaced footnotes because they last longer."],"answer":2,"key":"3문단의 ‘a promise that the reading could be repeated’와 5문단의 ‘identified precisely enough to survive the decay of any particular copy’가 같은 논지를 반복합니다. 인용의 가치는 **타인이 확인할 수 있음**에 있습니다.","why":["① 미주는 ‘살아남았다(survived)’고 했으므로 폐기되었다는 진술은 반대입니다.","② 정답. 3문단 ‘a promise that the reading could be repeated’와 같은 내용입니다.","③ 중세 주변 주석은 출처를 알 수 없어 신뢰하기 어려웠다고 했습니다.","④ 링크는 위치를 가리킬 뿐이며 ‘사라질 수 있다(change or vanish)’고 했습니다."],"trap":"추론 문항은 지문에 없는 가치판단을 넣지 않습니다. 3문단과 5문단의 같은 주장이 반복되는지 확인하세요."}]},{"id":"V","label":"V","short":"독해","instr":"Read the following passage and answer the questions.","points":"32~34","passage":"Economists have studied at length why firms buy new machines, and hardly at all why they keep old ones running. The neglect is strange, because in most rich economies spending on maintenance and repair is no rounding error: in some manufacturing sectors it is comparable to spending on new equipment. [A]\nTwo forces shape the decision to repair. The first is the shape of the failure. A component that fails gradually, with warning, is cheap to keep alive; one that fails suddenly is expensive, because the cost of the stoppage dwarfs the cost of the part. The second is the availability of information. A firm that knows how a machine fails, and when, can plan the interruption; a firm that does not will usually replace rather than risk.\n[B] The third, and least studied, is the design of the object itself. Products designed to be opened, with standard screws, replaceable modules and published diagrams, are maintained longer than products sealed at the factory. Sealed cases are cheaper to manufacture waterproof, and easier to certify as safe, so the shift toward them is not a conspiracy but a consequence of ordinary cost calculations. The aggregate effect, however, is that the lifespan of a device is settled at the drawing board, long before anyone decides whether it is worth repairing. [C]\nRecent right-to-repair legislation tries to move that decision back into the present. Its provisions are modest: manuals, spare parts, diagnostic tools. Critics argue that mandating access raises prices and discourages innovation. The evidence so far is thin in both directions, partly because the laws are new and partly because the result depends on how manufacturers respond. [D]\nWhat is clear is that repairability is not a property of a product alone. It is a property of the product, the workshop, and the spare-parts network taken together, which is why two countries with identical devices can report very different repair rates.","items":[{"no":32,"text":null,"stem":"Which of the following is most likely to follow the passage?","box":null,"options":["A history of the sewing machine and the repair trade it created","A history of maintenance spending before the industrial revolution","Evidence from the first years of right-to-repair laws and how manufacturers responded","An argument that consumers should buy fewer electronic devices"],"answer":3,"key":"4문단 마지막 문장이 ‘법의 효과에 대한 증거는 아직 얇고, 결과는 제조사의 대응에 달려 있다’고 남겨 둡니다. 따라서 다음에는 **그 대응과 초기 증거**가 이어지는 것이 자연스럽습니다.","why":["① 재봉틀의 역사는 2~4문단의 논지(설계·법·네트워크)와 이어지지 않는 별개 소재입니다.","② 산업혁명 이전의 정비 지출사는 이 글의 시간 범위 밖이고, 남겨 둔 질문에도 답하지 않습니다.","③ 정답. 4문단이 직접 예고한 내용입니다.","④ 소비 억제 주장은 지문의 논조(수리 가능성의 조건)와 무관합니다."],"trap":"‘most likely to follow’는 마지막 문장의 미해결 지점을 찾는 문항입니다. 마지막 문장의 ‘thin’, ‘depends on’이 신호입니다."},{"no":33,"text":null,"stem":"Which of the following is most appropriate for the sentence below to be inserted in?","box":"In other words, the decision is made by engineers who will never meet the person who owns the device.","options":["① [A]","② [B]","③ [C]","④ [D]"],"answer":3,"key":"삽입 문장은 ‘설계 단계에서 결정된다’는 진술을 ‘In other words’로 다시 말합니다. 바로 앞 문장 ‘the lifespan of a device is settled at the drawing board, long before anyone decides whether it is worth repairing’과 정확히 대응합니다.","why":["① [A]는 1문단 끝으로, 설계 이야기가 아직 나오지 않아 ‘the decision’이 가리킬 대상이 없습니다.","② [B]는 세 번째 요인을 소개하기 직전이라 ‘In other words’가 성립하지 않습니다.","③ [C]는 ‘설계 단계에서 결정된다’는 문장 바로 뒤이므로 적절합니다.","④ [D]는 right-to-repair 법안과 제조사 대응을 논한 뒤라 ‘engineers’로 한정할 수 없습니다."],"trap":"In other words 앞에는 반드시 ‘다시 말할 원문’이 있어야 합니다. 대명사(the decision)의 선행사를 찾으면 자리가 정해집니다."},{"no":34,"text":null,"stem":"Which of the following is unlikely to be inferred from the passage?","box":null,"options":["Consumers prefer sealed devices because they last longer.","Repair spending is large enough to matter for the economy as a whole.","A sudden failure is more costly than a gradual one.","Design choices limit repairability before a product is ever sold."],"answer":1,"key":"지문은 밀봉형 제품이 ‘방수 제조가 싸고 안전 인증이 쉽다’는 이유로 늘었다고만 했습니다. **오래가서 소비자가 선호한다**는 진술은 어디에도 없고, 오히려 수명이 설계 단계에서 정해진다고 했습니다.","why":["① 정답. 지문에 근거가 없고, 수명이 짧아질 수 있다는 논지와 어긋납니다.","② 1문단의 ‘no rounding error … comparable to new equipment’에서 추론됩니다.","③ 2문단의 ‘the cost of the stoppage dwarfs the cost of the part’에서 추론됩니다.","④ 3문단의 ‘settled at the drawing board’에서 추론됩니다."],"trap":"‘unlikely to be inferred’는 지문에 없는 가치·선호를 넣은 선지가 정답입니다. 제조 비용 논의를 소비자 선호로 바꾼 선지를 조심하세요."}]},{"id":"VI","label":"VI","short":"독해","instr":"Read the following passage and answer the questions.","points":"35~37","passage":"City noise is usually treated as a quantity to be reduced: fewer decibels, thicker windows, longer walls. But the history of urban sound suggests that loudness is only part of the problem. What people complain about is often not volume but unpredictability, and the feeling that they have no control over what reaches their ears. A neighbour's party at a predictable hour is tolerated; a single unexplained bang at three in the morning is not.\nThe composer R. Murray Schafer introduced the term soundscape in the 1970s to describe the whole auditory environment of a place as if it were a composition: a background of traffic and machinery, a foreground of signals and voices, and the particular \"keynote\" sounds that identify a district. The concept had a political edge. By treating the city as something heard rather than merely measured, it turned residents into critics of their environment instead of passive receivers of it.\nMeasurement complicates the picture. Two streets may register identical average levels on a sound meter and yet be described in opposite terms by the people who live on them. One is a market where vendors call out prices from dawn until dusk; the other is a motorway embankment where the sound never varies. Residents call the first lively and the second unbearable, even when the numbers agree. The difference lies in what the sound means, and in whether the listener is able to leave.\nThis has practical consequences for regulation. Ordinances written in decibels protect sleep, because sleep is disturbed by level; they protect attention much less well, because attention is disturbed by interruption. Some cities have therefore begun to regulate by time and by character rather than by level alone: quiet hours around hospitals and schools, limits on amplified music after midnight, and requirements that building sites announce their schedules in advance. None of these rules makes the city quieter in decibels. All of them make it more predictable, which is what the complaints were about.","items":[{"no":35,"text":null,"stem":"Which of the following is most likely to be inferred from the passage?","box":null,"options":["Sound meters are unreliable instruments for measuring traffic noise.","The same measured loudness may be acceptable in one place and intolerable in another.","Residents prefer markets to motorways because markets are quieter.","Decibel-based ordinances fail to protect sleep in most cities."],"answer":2,"key":"3문단은 ‘같은 평균 소음에도 시장은 활기차고 고속도로는 견디기 힘들다’고 설명하며 그 이유를 **의미와 통제 가능성**으로 듭니다.","why":["① 측정기 자체가 부정확하다는 말은 없습니다. 측정값이 같아도 평가가 다르다는 것이 논지입니다.","② 정답.","③ 시장이 더 조용해서가 아니라 소리의 성질이 다르기 때문입니다.","④ 4문단은 데시벨 조례가 ‘수면은 지켜 준다’고 했습니다."],"trap":"수치가 같아도 해석이 다르다는 진술은 ‘측정이 틀렸다’와 다릅니다. 지문이 무엇을 문제 삼는지 확인하세요."},{"no":36,"text":null,"stem":"Which of the following would be the best title for the passage?","box":null,"options":["Why Cities Are Getting Louder","Beyond Decibels: What Makes Urban Sound Bearable","The Political Career of R. Murray Schafer","How to Measure Traffic Noise Accurately"],"answer":2,"key":"글 전체가 ‘소음 문제는 음량만이 아니라 예측 가능성과 통제’라는 논지로 진행되고, 마지막 문단이 ‘조용해지지 않아도 예측 가능해지면 된다’로 맺습니다.","why":["① 도시가 더 시끄러워진다는 통계나 주장은 없습니다.","② 정답.","③ Schafer는 2문단에 한 번 등장하는 인물일 뿐 글의 주제가 아닙니다.","④ 측정 방법을 가르치는 글이 아니라 측정의 한계를 논하는 글입니다."],"trap":"고유명사가 든 제목은 대부분 오답입니다. 글의 명제를 압축한 제목을 고르세요."},{"no":37,"text":null,"stem":"Which of the following is most likely to follow the passage?","box":null,"options":["An account of how time-based rules affected residents' attention in specific districts","A history of the motorway embankment and its residents","A defence of decibel standards as the only scientific measure","An explanation of how sound meters are calibrated"],"answer":1,"key":"마지막 문단은 시간·성질 중심 규제를 소개하며 ‘예측 가능성’이 핵심이라고 맺습니다. 다음에는 그 규제가 실제로 **주의력에 어떤 효과를 냈는지**가 이어지는 것이 자연스럽습니다.","why":["① 정답. 마지막 문단의 규제 목록과 ‘attention’이라는 미해결 지점을 직접 잇습니다.","② 고속도로 둑의 역사는 이미 3문단에서 예시로 끝났습니다.","③ 글은 데시벨 규제를 ‘수면에는 유효, 주의력에는 미흡’으로 평가했으므로 유일한 과학적 기준이라는 옹호로 이어지기 어렵습니다.","④ 측정기 교정은 글의 논지와 무관한 기술적 세부입니다."],"trap":"다음에 이어질 내용은 마지막 문단의 ‘아직 다루지 않은 것’에서 찾습니다. 이미 예시로 쓴 소재는 답이 되기 어렵습니다."}]},{"id":"VII","label":"VII","short":"독해","instr":"Read the following passage and answer the questions.","points":"38~40","passage":"Until the 1840s, every town in Britain kept its own time, set by the sun at noon. The differences were small, a few minutes between Bristol and London, but they were enough to make a railway timetable incoherent: a train leaving Bristol at noon arrived in London at a time that no clock in Bristol agreed with. For a while, conductors carried watches set to the company's own time and adjusted them at each stop.\nRailway companies solved the problem for themselves before anyone solved it for the country. They adopted London time for their internal operations, printed it in their timetables, and instructed stationmasters to keep it. Passengers were left to reconcile the two systems. For more than a decade, the larger stations displayed two clocks, one for local time and one for railway time, and a traveller who arrived by the wrong one missed the train.\nWhat followed is often described as a scientific achievement, but it was mainly administrative. Standard time did not require a better clock; it required agreement about which clock to obey. The 1884 conference that fixed Greenwich as the prime meridian settled a question of coordination, not of astronomy, and Britain had already used Greenwich time on its railways for decades. Countries signed on at different speeds, and some towns kept local time for years after the law changed.\nThe pattern repeats wherever standards are adopted. Agreement spreads when the cost of disagreement becomes visible to the parties who must bear it: a railway company loses money when its trains miss connections, so it adopts a single time; a town loses nothing until its market days collide with a neighbour's, so it waits. Resistance, meanwhile, survives longest where the cost of disagreement is invisible. Rural parishes and religious communities objected not because they doubted the clocks but because the new time reorganized the day around work rather than worship, and that cost, though real, appeared on no balance sheet.","items":[{"no":38,"text":null,"stem":"According to the passage, which of the following is true?","box":null,"options":["Bristol and London kept the same time until the 1840s.","Railway companies adopted a single time before it became a national standard.","The 1884 conference established Greenwich time for the first time.","Rural parishes objected because they believed the new clocks were inaccurate."],"answer":2,"key":"2문단 첫머리에서 ‘Railway companies solved the problem for themselves before anyone solved it for the country’라고 명시했습니다.","why":["① 1문단은 마을마다 자기 시간을 썼고 브리스틀과 런던에 몇 분 차이가 있었다고 했습니다.","② 정답.","③ 3문단은 영국 철도가 이미 수십 년간 그리니치 시간을 썼다고 했습니다.","④ 4문단은 시계의 정확성이 아니라 ‘일에 맞춘 하루 재편’이 반대 이유였다고 했습니다."],"trap":"true 문항은 ‘처음’이라는 단어를 조심해야 합니다. first가 붙은 선지는 지문에 그대로 있는지 확인하세요."},{"no":39,"text":null,"stem":"Which of the following would be the best title for the passage?","box":null,"options":["How Clocks Were Invented","The Administrative Origins of Standard Time","The Astronomy of the Prime Meridian","Why Rural Towns Rejected Railways"],"answer":2,"key":"3문단의 ‘it was mainly administrative … did not require a better clock; it required agreement’가 글의 명제입니다.","why":["① 시계 발명은 글의 소재가 아닙니다.","② 정답.","③ 천문학은 ‘과학적 성취’라는 통념을 반박하는 데만 등장합니다.","④ 농촌은 철도가 아니라 표준시에 반대했고, 그 이유도 종교·노동의 재편이었습니다."],"trap":"제목은 반복되는 명제를 압축합니다. ‘주로 행정적이었다’는 평가가 두 번 반복됩니다."},{"no":40,"text":null,"stem":"Which of the following is NOT the characteristic of the standard time described in the passage?","box":null,"options":["It was adopted by railway companies for their own operations first.","It was adopted quickly everywhere because ordinary people demanded accurate time.","It required agreement about which clock to obey rather than a better clock.","It spread fastest where the cost of disagreement was visible to the parties involved."],"answer":2,"key":"지문은 국가별·지역별 도입 속도가 달랐고 일부 마을은 법이 바뀐 뒤에도 오랫동안 지역 시간을 유지했다고 했습니다. ‘모든 곳에서 빠르게, 일반인의 요구로’ 채택되었다는 진술은 반대입니다.","why":["① 2문단에서 확인됩니다.","② 정답. 지문은 느린 도입과 저항을 설명합니다.","③ 3문단에서 확인됩니다.","④ 4문단에서 확인됩니다."],"trap":"NOT 문항의 정답은 ‘지문에 없는 내용’일 수도, ‘반대 내용’일 수도 있습니다. 둘 다 후보로 두고 확인하세요."}]}],"types":[["1","어휘 난도가 편입 최상위권","2026학년도에는 contumacy·parvenu·usufructs·catachresis·prolepsis가, 2025학년도에는 equanimity·aplomb·ineluctably가 나왔습니다. 수능·토익 어휘로는 절반도 못 맞히는 난도입니다."],["2","어휘는 ‘한 문장 + 한 단어’","Ⅰ·Ⅲ 20문항은 거의 모두 문장 하나입니다. 지문 없이 문장의 논리(역접·인과·예시)만 읽으면 뜻이 결정됩니다."],["3","선지는 늘 네 개, ⑤는 없다","두 해 모두 4지선다입니다. OMR도 ①~④만 있습니다."],["4","문법은 ‘밑줄형’ 하나","11~18번은 문장 하나에 ①②③④를 달고 ‘어법상 가장 부적절한 것’을 고르게 합니다. 문법 용어를 묻지 않습니다."],["5","독해는 4지문 × 3문항","29~40번 12문항이 지문 4개에 3문항씩 붙습니다. 지문당 10분이 기본 배분입니다."],["6","지문 소재는 인문·사회과학 에세이","2026학년도에는 헤겔의 형이상학, 언어행위와 맥락, 디지털 리터러시 교육, 팬덤 문화가 나왔습니다. 철학·언어학·문화비평 어휘가 반복됩니다."],["7","발문은 7종, 삽입이 두 번","어휘 의미·문장 삽입(2)·추론(3)·다음에 이어질 내용(2)·제목(2)·내용 일치·NOT 특성. 삽입 2문항과 제목 2문항이 매년 자리를 지킵니다."],["8","A형·B형은 순서만 다르다","2026학년도 A형 10번 salubrious = B형 1번. 번호별 유형 암기는 의미가 없고 구역 순서(어휘→문법→어휘→독해)만 유효합니다."]],"time":[["00:00~10:00","Ⅰ 어휘 동의어","10","60초/문항. 뜻이 안 보이면 찍고 넘어간다"],["10:00~18:00","Ⅱ 문법","8","60초/문항. ①②③④만 보고 판정"],["18:00~30:00","Ⅲ 어휘 빈칸","10","72초/문항. 빈칸 앞뒤 한 줄만"],["30:00~42:00","Ⅳ·Ⅴ 독해","6","지문당 6분. 삽입은 연결어부터"],["42:00~60:00","Ⅵ·Ⅶ 독해","6","지문당 9분. 제목·NOT은 마지막"],["60:00~65:00","빈 문항 정리","—","찍지 않은 문항 확인"],["65:00~70:00","마킹 점검","—","번복·누락만 확인"]],"traps":[["밑줄 단어의 ‘사전 첫 뜻’ 고르기","contumacy를 ‘고집’으로만 알면 ‘불복종’ 문맥에서 흔들립니다. 밑줄 앞뒤의 사건을 먼저 보세요."],["빈칸에서 논리 방향 무시하기","but·far from·because가 있으면 빈칸의 방향은 이미 정해져 있습니다. 형용사의 강도가 아니라 방향을 고릅니다."],["철자가 비슷한 함정 선지","prolepsis ↔ prolapse, contumacy ↔ contumely처럼 같은 어근을 섞습니다. 철자가 아니라 뜻으로 소거하세요."],["문법에서 ‘두 곳이 의심’될 때","더 명백한 오류를 고릅니다. 홍익대는 정답이 하나만 성립하도록 문장을 씁니다."],["전치사 + 관계대명사","in which / on which / to whom은 동사와의 결합이 결정합니다(build on, insist on). 전치사만 보고 고르면 틀립니다."],["삽입 문항에서 단락 첫머리 선택","삽입 문장에 This·That is가 있으면 앞 문장이 반드시 있어야 합니다."],["제목 문항에서 고유명사 제목","지문에 나온 인물·도시·작품 이름을 제목으로 넣은 선지는 거의 항상 오답입니다."],["NOT 문항에서 ‘없는 내용’과 ‘반대 내용’ 혼동","정답은 지문에 없는 내용일 수도, 정반대 내용일 수도 있습니다. 둘 다 후보로 둡니다."],["추론 문항에서 상식으로 답하기","근거 문장을 손가락으로 짚을 수 있는 선지만 정답입니다."],["마지막 지문을 통째로 날리기","시간이 모자라면 Ⅶ을 찍고 Ⅳ~Ⅵ로 돌아오는 판단이 필요합니다."]],"road":[["Ⅰ 어휘 동의어","10","6문항","8문항","+3.75"],["Ⅱ 문법","8","5문항","6문항","+1.88"],["Ⅲ 어휘 빈칸","10","5문항","7문항","+3.75"],["Ⅳ~Ⅶ 독해","12","8문항","10문항","+3.75"],["합계(75점)","40","24문항 45.0","31문항 58.1","+13.13"]],"bands":[{"min":83,"range":"100점 환산 83점 이상 (75점 만점 62점+)","label":"안정","cls":"safe","bg":"#EDF7F1","fg":"#14603A","text":"홍익대 서울캠퍼스 인문계열 상위 학과까지 노려볼 구간입니다. 1단계 8배수(지원자의 상위 27~28%)를 여유 있게 통과할 점수로 추정됩니다.","pick":"홍익대 경영학부(2026 학사 9명·38.67:1)·법학부(4명·50:1) 도전. 병행: 건국대 경영(2027 5명)·숭실대 영어영문·행정(GPA 10%)."},{"min":73,"range":"100점 환산 73~82점 (75점 만점 55~62점)","label":"적정","cls":"ok","bg":"#E4EDFB","fg":"#1B3F7A","text":"1단계 통과권으로 추정됩니다. 2단계에서 서류 25%가 붙지만 필기 75%가 커서 학점 3.47로도 버틸 수 있는 구간입니다.","pick":"홍익대 영어영문·경영(비인기 인문 학과 우선) + 병행: 동국대 경영(4명)·법학(4명, 학사 10배수), 숭실대 경제·행정, 건국대 국제무역."},{"min":60,"range":"100점 환산 60~72점 (75점 만점 45~54점)","label":"상향","cls":"up","bg":"#FFF1DA","fg":"#8A5A12","text":"홍익대 서울은 1단계 경계선 부근으로 추정됩니다. 필기 100%·GPA 미반영 대학을 반드시 병행하세요. 세종캠퍼스는 공인영어 60%라 토익 540(환산 20/50)으로는 권하지 않습니다.","pick":"홍익대 서울 비인기 인문 학과 1장 + 병행: 가천대(필기 100%·GPA 미반영, 81명)·한성대(경쟁률 8.83, 단과대 4~5명)·삼육대."},{"min":0,"range":"100점 환산 60점 미만 (75점 만점 45점 미만)","label":"위험","cls":"risk","bg":"#FCEFEE","fg":"#8E2A25","text":"어휘 20문항에서 절반을 확보하는 것이 먼저입니다. 지금은 인서울 상위권보다 필기 100% 대학과 지거국을 함께 놓는 전략이 현실적입니다.","pick":"가천대(학과당 2명, 필기 100%)·한성대·삼육대·동덕여대(2027부터 편입영어 100%) + 충남대(토익 381점 이상 지원 가능, GPA 미반영)."}]};
+</script>
+<script>
+/* ================= state ================= */
+const LS='hongik_prep_v1';
+const DEF={scale:1, vocabSeen:{}, vocabStar:{}, gram:{}, exam:null, wrong:[], history:[]};
+let S=Object.assign({},DEF,JSON.parse(localStorage.getItem(LS)||'{}'));
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const CIRC=['①','②','③','④'];
+const stripOpt=o=>String(o).replace(/^[①②③④]\s*/,'');
+
+/* ================= tabs ================= */
+function go(t){
+  $$('.tabpane').forEach(p=>p.classList.toggle('active',p.dataset.tab===t));
+  $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===t));
+  window.scrollTo({top:0,behavior:'instant'});
+  if(t==='vocab')renderVocab();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-go]');
+  if(b){go(b.dataset.go)}
+});
+
+/* ================= font scale ================= */
+function applyScale(){
+  document.documentElement.style.setProperty('--scale',S.scale);
+  $$('[data-scale]').forEach(c=>c.classList.toggle('on',Math.abs(parseFloat(c.dataset.scale)-S.scale)<0.001));
+  const big=S.scale>1.001;
+  $('#fsBtn').classList.toggle('on',big);
+  $('#fsBtn').setAttribute('aria-pressed',big);
+}
+$('#fsBtn').onclick=()=>{S.scale=S.scale>1.001?1:1.12;save();applyScale()};
+$$('[data-scale]').forEach(c=>c.onclick=()=>{S.scale=parseFloat(c.dataset.scale);save();applyScale()});
+
+/* ================= home stats ================= */
+function renderHome(){
+  const last=S.history&&S.history.length?S.history[S.history.length-1]:null;
+  $('#stScore').textContent=last?last.score75.toFixed(1):'—';
+  const seen=Object.keys(S.vocabSeen||{}).length;
+  $('#stVocab').textContent=Math.round(seen/DATA.vocab.length*100)+'%';
+  const gv=Object.values(S.gram||{});
+  const gr=gv.filter(x=>x).length;
+  $('#stGram').textContent=gv.length?Math.round(gr/gv.length*100)+'%':'—';
+  $('#stWrong').textContent=(S.wrong||[]).length;
+  const info=$('#wrongInfo');
+  if(info){info.textContent=(S.wrong&&S.wrong.length)?`저장된 오답 ${S.wrong.length}문항으로 다시 풀 수 있습니다.`:'아직 저장된 오답이 없습니다. 모의고사를 먼저 풀어 보세요.';}
+}
+
+/* ================= tips ================= */
+function renderTips(){
+  $('#tipTypes').innerHTML=DATA.types.map(t=>`
+    <div style="margin:12px 0 0">
+      <div style="font-weight:800;color:var(--navy)"><span class="tag">${t[0]}</span>${t[1]}</div>
+      <div class="small" style="color:var(--ink2);margin-top:3px">${t[2]}</div>
+    </div>`).join('');
+
+  $('#tipTime').innerHTML=`<table><tr><th>시간</th><th>구역</th><th>문항</th><th>지침</th></tr>`+
+    DATA.time.map(r=>`<tr><td class="c" style="white-space:nowrap">${r[0]}</td><td>${r[1]}</td><td class="c">${r[2]}</td><td>${r[3]}</td></tr>`).join('')+`</table>`;
+
+  $('#tipTraps').innerHTML=DATA.traps.map((t,i)=>`
+    <div style="margin:11px 0 0">
+      <div style="font-weight:800"><span class="tag">${String(i+1).padStart(2,'0')}</span>${t[0]}</div>
+      <div class="small" style="color:var(--ink2)">${t[1]}</div>
+    </div>`).join('');
+
+  $('#tipRoad').innerHTML=`<table><tr><th>구역</th><th>문항</th><th>현재(24)</th><th>목표(31)</th><th>회수</th></tr>`+
+    DATA.road.map(r=>`<tr><td>${r[0]}</td><td class="c">${r[1]}</td><td class="c">${r[2]}</td><td class="c">${r[3]}</td><td class="c"><b>${r[4]}</b></td></tr>`).join('')+`</table>
+    <div class="note">100점 환산 60점(45.0점) → 77.5점(58.1점). 어휘 4문항이 가장 빠른 7.5점입니다.</div>`;
+
+  $('#tipBands').innerHTML=DATA.bands.map(b=>`
+    <div class="card tight" style="margin:10px 0 0;background:${b.bg};border:none">
+      <div style="font-weight:900;color:${b.fg}">${b.range} · ${b.label}</div>
+      <div class="small" style="margin-top:4px">${b.text}</div>
+      <div class="small" style="margin-top:6px"><b>추천:</b> ${b.pick}</div>
+    </div>`).join('');
+}
+
+/* ================= vocab ================= */
+let vIdx=0, vFilter='all', vOrder=DATA.vocab.map((_,i)=>i), vFlip=false;
+function vList(){
+  if(vFilter==='star')return vOrder.filter(i=>S.vocabStar[i]);
+  if(vFilter==='unseen')return vOrder.filter(i=>!S.vocabSeen[i]);
+  return vOrder;
+}
+function renderVocab(){
+  const list=vList();
+  if(!list.length){$('#vCard').innerHTML=`<div class="vfront" style="text-align:center"><div class="vmean">해당하는 단어가 없습니다</div><div class="hint">필터를 바꿔 보세요.</div></div>`;$('#vCount').textContent='0 / 0';$('#vProg').textContent='';return;}
+  if(vIdx>=list.length)vIdx=0;
+  const i=list[vIdx], v=DATA.vocab[i];
+  S.vocabSeen[i]=1; save();
+  const seen=Object.keys(S.vocabSeen).length;
+  $('#vProg').textContent=`본 단어 ${seen} / ${DATA.vocab.length}`;
+  $('#vCount').textContent=`${vIdx+1} / ${list.length}`;
+  $('#vStar').classList.toggle('on',!!S.vocabStar[i]);
+  $('#vStar').textContent=S.vocabStar[i]?'★':'☆';
+  const card=$('#vCard');
+  if(!vFlip){
+    card.className='vcard vfront';
+    card.innerHTML=`<div class="vpos">${v.pos}</div><div class="vword serif">${v.w}</div>
+      <div class="hint">탭하면 뜻·연상 장면이 나옵니다</div>`;
+  }else{
+    card.className='vcard vback';
+    card.innerHTML=`<div class="vpos">${v.pos}</div><div class="vword serif" style="font-size:1.85em">${v.w}</div>
+      <div class="vmean">${v.mean}</div>
+      <div class="vrow"><span class="lb">동의어</span>${v.syn}</div>
+      <div class="vrow"><span class="lb">연상 장면</span>${v.tip}</div>
+      <div class="vrow"><span class="lb">예문</span><div class="vex serif">${v.ex}</div><div class="vko">${v.ko}</div></div>`;
+  }
+  renderHome();
+}
+$('#vCard').onclick=()=>{vFlip=!vFlip;renderVocab()};
+$('#vFlip').onclick=()=>{vFlip=!vFlip;renderVocab()};
+$('#vNext').onclick=()=>{vIdx++;vFlip=false;renderVocab()};
+$('#vPrev').onclick=()=>{vIdx=Math.max(0,vIdx-1);vFlip=false;renderVocab()};
+$('#vStar').onclick=()=>{const list=vList();const i=list[vIdx];if(!i&&i!==0)return;S.vocabStar[i]=!S.vocabStar[i];save();renderVocab()};
+$$('#vFilters .chip').forEach(c=>c.onclick=()=>{
+  const f=c.dataset.f;
+  if(f==='shuffle'){vOrder=vOrder.slice().sort(()=>Math.random()-.5);vIdx=0;vFlip=false;renderVocab();return;}
+  vFilter=f;vIdx=0;vFlip=false;
+  $$('#vFilters .chip').forEach(x=>x.classList.toggle('on',x===c));
+  renderVocab();
+});
+let tx=0,ty=0;
+$('#vCard').addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+$('#vCard').addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty;
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){
+    if(dx<0){$('#vNext').click()}else{$('#vPrev').click()}
+  }
+},{passive:true});
+
+/* ================= grammar ================= */
+function renderGrammar(){
+  const box=$('#gList');
+  box.innerHTML=DATA.grammar.map((g,gi)=>{
+    const ox=g.ox.map((o,oi)=>{
+      const key=gi+'-'+oi, got=S.gram[key];
+      const done=got!==undefined;
+      const ok=done&&got===o.m;
+      return `<div class="opt" style="cursor:default;${done?(ok?'border-color:var(--good);background:#EDF7F1':'border-color:var(--bad);background:#FCEFEE'):''}">
+        <div class="mk" style="${done?'background:'+(ok?'var(--good)':'var(--bad)')+';color:#fff;border-color:transparent':''}">${done?(ok?'○':'×'):'?'}</div>
+        <div style="flex:1">
+          <div class="serif" style="font-size:1.0em">${o.s}</div>
+          <div class="btnrow" style="margin-top:7px">
+            <button class="btn sm ${done&&got==='O'?'':'light'}" data-g="${gi}" data-i="${oi}" data-a="O" style="${done&&got==='O'?'background:var(--navy)':''}">O 맞다</button>
+            <button class="btn sm ${done&&got==='X'?'':'light'}" data-g="${gi}" data-i="${oi}" data-a="X" style="${done&&got==='X'?'background:var(--navy)':''}">X 틀리다</button>
+            ${done?`<span class="tiny" style="align-self:center;font-weight:800;color:${ok?'var(--good)':'var(--bad)'}">정답 ${o.m}</span>`:''}
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+    return `<div class="card">
+      <div style="font-weight:900;color:var(--gold);font-size:.82em">${String(gi+1).padStart(2,'0')}</div>
+      <h3 style="margin:2px 0 6px">${g.name}</h3>
+      <ul class="clean small">${g.rules.map(r=>`<li>${r}</li>`).join('')}</ul>
+      <div style="display:flex;flex-direction:column;gap:9px;margin-top:8px">${ox}</div>
+    </div>`;
+  }).join('');
+  $$('[data-g]').forEach(b=>b.onclick=()=>{
+    const key=b.dataset.g+'-'+b.dataset.i;
+    S.gram[key]=b.dataset.a; save(); renderGrammar(); renderHome();
+  });
+  const v=Object.values(S.gram||{}); const total=DATA.grammar.reduce((a,g)=>a+g.ox.length,0);
+  const right=DATA.grammar.reduce((a,g,gi)=>a+g.ox.filter((o,oi)=>S.gram[gi+'-'+oi]===o.m).length,0);
+  $('#gRight').textContent=right; $('#gTotal').textContent=total;
+  $('#gRate').textContent=v.length?Math.round(right/v.length*100)+'% (푼 문항 기준)':'—';
+  $('#gBar').style.width=(v.length?right/v.length*100:0)+'%';
+  $('#gBar').className=right/v.length>0.75?'high':'';
+}
+$('#gReset').onclick=()=>{if(confirm('문법 O/X 기록을 지울까요?')){S.gram={};save();renderGrammar();renderHome()}};
+
+/* ================= exam ================= */
+const ITEMS=[]; // flattened with section meta
+DATA.sections.forEach(sec=>{sec.items.forEach(it=>{ITEMS.push(Object.assign({},it,{sec:sec.label,secId:sec.id,passage:sec.passage||'',instr:sec.instr,points:sec.points}))})});
+const PART_OF=no=>no<=10?'어휘 I (동의어)':no<=18?'문법 II':no<=28?'어휘 III (빈칸)':'독해 IV~VII';
+let EX=null;
+
+function startExam(list,limited){
+  EX={list:list,answers:{},idx:0,start:Date.now(),limited:!!limited,timeUse:{},last:Date.now(),limit:limited?0:70*60};
+  if(!limited)EX.deadline=Date.now()+70*60*1000;
+  $('#examStart').style.display='none'; $('#examResult').style.display='none'; $('#examRun').style.display='block';
+  $('#exOmrWrap').style.display='none';
+  renderQ(); tick();
+  clearInterval(EX.timer); EX.timer=setInterval(tick,1000);
+}
+function tick(){
+  if(!EX)return;
+  const t=$('#exTimer'); if(!EX.limited){
+    const left=Math.max(0,Math.floor((EX.deadline-Date.now())/1000));
+    t.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+    t.classList.toggle('warn',left<=300);
+    if(left<=0){submitExam(true);return;}
+  }else{t.textContent='연습';t.classList.remove('warn')}
+}
+function renderQ(){
+  const it=EX.list[EX.idx];
+  $('#exNo').textContent=`${it.no}번`;
+  $('#exSec').textContent=it.sec+' · '+it.points;
+  const done=Object.keys(EX.answers).length;
+  $('#exBar').style.width=(done/EX.list.length*100)+'%';
+  let html='';
+  if(it.passage){html+=`<div class="passtop"><span class="lb">지문</span><button id="psgToggle">지문 접기</button></div><div class="passage" id="psg">${it.passage.split('\n').map(p=>`<p>${p}</p>`).join('')}</div>`}
+  html+=`<div class="muted tiny serif" style="margin-bottom:8px">${it.instr}</div>`;
+  if(it.text&&!it.stem){html+=`<div class="qtext serif">${fmt(it.text)}</div>`}
+  else{html+=`<div class="qtext">${it.stem}</div>`; if(it.text)html+=`<div class="qtext serif">${fmt(it.text)}</div>`}
+  if(it.box){html+=`<div class="insbox serif">${it.box}</div>`}
+  html+=`<div class="opts">`+it.options.map((o,i)=>{
+    const sel=EX.answers[it.no]===i+1;
+    return `<button class="opt ${sel?'sel':''}" data-o="${i+1}"><span class="mk">${CIRC[i]}</span><span class="tx">${stripOpt(o)}</span></button>`;
+  }).join('')+`</div>`;
+  $('#exCard').innerHTML=html;
+  $$('#exCard .opt').forEach(b=>b.onclick=()=>{
+    const now=Date.now(); EX.timeUse[it.secId]=(EX.timeUse[it.secId]||0)+Math.round((now-EX.last)/1000); EX.last=now;
+    EX.answers[it.no]=parseInt(b.dataset.o,10); renderQ(); updateOmr();
+  });
+  const tg=$('#psgToggle');
+  if(tg)tg.onclick=()=>{const ps=$('#psg');ps.classList.toggle('collapsed');tg.textContent=ps.classList.contains('collapsed')?'지문 펼치기':'지문 접기'};
+  if($('#psg'))$('#psg').scrollTop=0;
+  window.scrollTo({top:0,behavior:'instant'});
+  $('#exPrev').disabled=EX.idx===0;
+  $('#exNext').textContent=EX.idx===EX.list.length-1?'답안지 확인':'다음 →';
+  updateOmr();
+}
+function fmt(t){return String(t).replace(/\[\[(.+?)\]\]/g,'<u>$1</u>')}
+function updateOmr(){
+  const w=$('#exOmr'); if(!w)return;
+  w.innerHTML=EX.list.map((it,i)=>{
+    const cls=[EX.answers[it.no]?'done':'',i===EX.idx?'cur':''].join(' ');
+    return `<button class="${cls}" data-j="${i}">${it.no}</button>`;
+  }).join('');
+  $$('#exOmr button').forEach(b=>b.onclick=()=>{EX.idx=parseInt(b.dataset.j,10);EX.last=Date.now();renderQ()});
+}
+$('#exPrev').onclick=()=>{if(EX.idx>0){EX.idx--;EX.last=Date.now();renderQ()}};
+$('#exNext').onclick=()=>{
+  if(EX.idx<EX.list.length-1){EX.idx++;EX.last=Date.now();renderQ()}
+  else{const un=EX.list.length-Object.keys(EX.answers).length; if(un>0&&!confirm(`${un}문항이 비어 있습니다. 제출할까요? (오답 감점 없음)`))return; submitExam(false)}
+};
+$('#exOmrToggle').onclick=()=>{const w=$('#exOmrWrap');w.style.display=w.style.display==='none'?'block':'none'};
+$('#exSubmit').onclick=()=>{const un=EX.list.length-Object.keys(EX.answers).length; if(confirm(un?`${un}문항이 비어 있습니다. 제출할까요?`:'제출할까요?'))submitExam(false)};
+
+function bandOf(pct){
+  const b=DATA.bands.find(x=>pct>=x.min);
+  return b||DATA.bands[DATA.bands.length-1];
+}
+function submitExam(auto){
+  clearInterval(EX.timer);
+  const list=EX.list;
+  const per={};
+  let right=0;
+  const results=list.map(it=>{
+    const a=EX.answers[it.no]||0; const ok=a===it.answer;
+    if(ok)right++;
+    per[it.secId]=per[it.secId]||{r:0,n:0}; per[it.secId].n++; if(ok)per[it.secId].r++;
+    return {no:it.no,ok,a,item:it};
+  });
+  const score75=right*1.875;
+  const pct=Math.round(score75/75*100);
+  const wrongNo=results.filter(r=>!r.ok).map(r=>r.no);
+  if(!EX.limited){
+    S.history=(S.history||[]).concat([{at:Date.now(),score75:score75,pct:pct,right:right,n:list.length}]);
+    S.wrong=wrongNo; S.lastExam={answers:EX.answers,results:results.map(r=>({no:r.no,a:r.a}))};
+    save();
+  }
+  const used=Math.round((Date.now()-EX.start)/1000);
+  const timeUse=Object.assign({},EX.timeUse);
+  EX=null;
+  $('#examRun').style.display='none';
+  renderResult({score75,pct,right,n:list.length,per,results,used,time:timeUse});
+  $('#examResult').style.display='block';
+  renderHome(); if(typeof renderStore==='function')renderStore();
+  window.scrollTo({top:0,behavior:'instant'});
+}
+function renderResult(R){
+  const b=bandOf(R.pct);
+  const secs=DATA.sections;
+  const partRows=secs.map(s=>{
+    const d=R.per[s.id]||{r:0,n:0};
+    if(!d.n)return '';
+    const rate=Math.round(d.r/d.n*100);
+    const cls=rate>=75?'high':rate>=50?'mid':'low';
+    return `<div class="pitem"><div class="top"><span>${s.label} ${s.short}</span><span>${d.r}/${d.n} · ${rate}%</span></div>
+      <div class="bar"><i class="${cls}" style="width:${rate}%"></i></div></div>`;
+  }).join('');
+  const score100=(R.score75/75*100).toFixed(1);
+  const presc=[];
+  const rateOf=id=>{const d=R.per[id]||{r:0,n:0};return d.n?d.r/d.n:0};
+  if(rateOf('I')<0.6||rateOf('III')<0.6)presc.push('<b>어휘 I·III</b> — 정답률 60% 미만. 어휘 45 플래시카드를 ‘헷갈림’ 필터로 3회독하고, 동의어 문항은 접속사(but·far from)부터 확인하세요.');
+  if(rateOf('II')<0.6)presc.push('<b>문법 II</b> — 수일치·부사절 시제·병렬·관계사 네 가지가 11~18번의 절반입니다. 문법 18 O/X에서 1·2·3·4번만 먼저 끝내세요.');
+  if(rateOf('IV')+rateOf('V')+rateOf('VI')+rateOf('VII')<2.4)presc.push('<b>독해</b> — 지문당 10분 상한을 지키세요. 삽입 문항은 지문을 읽기 전에 삽입 문장의 지시어(This·That is)를 먼저 표시합니다.');
+  if(!presc.length)presc.push('<b>유지</b> — 구역별 균형이 좋습니다. 70분 실전을 한 번 더 풀고, 틀린 문항의 ‘함정’만 다시 읽으세요.');
+  const timeRows=Object.keys(R.per).map(id=>{
+    const s=secs.find(x=>x.id===id); const t=(R.time||{})[id]||0;
+    return s?`<tr><td>${s.label} ${s.short}</td><td class="c">${R.per[id].n}문항</td><td class="c">${t?Math.round(t)+'초':'—'}</td></tr>`:'';
+  }).join('');
+  const lot=DATA.bands;
+  $('#examResult').innerHTML=`
+  <div class="card">
+    <div class="scorebig">
+      <div class="n">${R.score75.toFixed(1)}<small> / 75</small></div>
+      <div class="muted" style="margin-top:6px">100점 환산 <b>${score100}</b>점 · 정답 ${R.right}/${R.n} · ${Math.floor(R.used/60)}분 ${R.used%60}초</div>
+      <div class="band ${b.cls}">${b.label} · ${b.range}</div>
+    </div>
+    <p class="small" style="margin-top:12px">${b.text}</p>
+    <div class="note gold tiny">합격 가능성은 <b>비공식 추정</b>입니다. 홍익대는 커트라인을 공개하지 않으며, 2026학년도 48명 모집·1단계 8배수(지원 1,395명 → 통과 384명, 상위 27~28%)로 역산한 기준입니다.</div>
+  </div>
+
+  <div class="card">
+    <h2>파트별 정답률</h2>
+    <div class="plist">${partRows}</div>
+    <h3>소요 시간</h3>
+    <table><tr><th>구역</th><th>문항</th><th>걸린 시간</th></tr>${timeRows}
+      <tr><td><b>합계</b></td><td class="c">${R.n}</td><td class="c"><b>${Math.floor(R.used/60)}분 ${R.used%60}초</b></td></tr></table>
+    <p class="tiny muted">시간은 문항을 바꿀 때마다 누적해 잰 값이라 실제보다 조금 짧게 나올 수 있습니다.</p>
+  </div>
+
+  <div class="card">
+    <h2>약점 맞춤 복습 처방</h2>
+    <ul class="clean small">${presc.map(p=>`<li>${p}</li>`).join('')}</ul>
+    <div class="btnrow"><button class="btn light" data-go="vocab">어휘 45 열기</button><button class="btn light" data-go="grammar">문법 18 열기</button></div>
+  </div>
+
+  <div class="card">
+    <h2>이 점수대 지원 전략 <span class="tiny muted">(비공식 참고)</span></h2>
+    <p class="small">학사편입·전적대 학점 3.47 기준. 홍익대 서울/세종, 가천·한성·숭실·건국 조합입니다.</p>
+    <div class="note" style="background:${b.bg};border-left-color:${b.fg}"><b style="color:${b.fg}">${b.label}</b><br>${b.pick}</div>
+    <div class="btnrow"><button class="btn ghost" data-go="tips">점수대별 전체 표 보기</button></div>
+  </div>
+
+  <div class="card">
+    <h2>전 문항 해설</h2>
+    <p class="small muted">정답 근거 → 오답 소거 → 함정 순서입니다. 내가 고른 선지가 왜 틀렸는지 확인하세요.</p>
+    <div style="display:flex;gap:8px;margin:10px 0 4px;flex-wrap:wrap">
+      <button class="chip on" data-exp="all">전체 40</button>
+      <button class="chip" data-exp="wrong">틀린 문항만</button>
+    </div>
+    <div id="expList"></div>
+  </div>
+
+  <div class="card">
+    <h2>다음에 할 일</h2>
+    <div class="btnrow"><button class="btn" id="againBtn">같은 회차 다시 풀기</button></div>
+    <div class="btnrow"><button class="btn ghost" id="wrongBtn">오답만 다시 풀기 (${R.results.filter(r=>!r.ok).length}문항)</button></div>
+  </div>`;
+
+  const drawExp=(mode)=>{
+    const rows=R.results.filter(r=>mode==='all'||!r.ok);
+    $('#expList').innerHTML=rows.map(r=>{
+      const it=r.item;
+      return `<div class="exp">
+        <div class="ans">${it.no}. 정답 ${CIRC[it.answer-1]} ${stripOpt(it.options[it.answer-1])} ${r.ok?'<span style="color:var(--good)">· 맞음</span>':`<span style="color:var(--bad)">· 내 답 ${r.a?CIRC[r.a-1]:'없음'}</span>`}</div>
+        <div class="row"><span class="lab">정답 근거</span>${it.key}</div>
+        <div class="row"><span class="lab">오답 소거</span></div>
+        ${it.why.map(w=>`<div class="w">${w}</div>`).join('')}
+        ${it.trap?`<div class="row" style="color:#8E2A25"><span class="lab" style="color:#8E2A25">함정</span>${it.trap}</div>`:''}
+      </div>`;
+    }).join('')||'<p class="muted">틀린 문항이 없습니다.</p>';
+  };
+  drawExp('all');
+  $$('[data-exp]').forEach(c=>c.onclick=()=>{$$('[data-exp]').forEach(x=>x.classList.toggle('on',x===c));drawExp(c.dataset.exp)});
+  $('#againBtn').onclick=()=>{startExam(ITEMS.slice(),false)};
+  $('#wrongBtn').onclick=()=>{
+    const nos=R.results.filter(r=>!r.ok).map(r=>r.no);
+    if(!nos.length){alert('틀린 문항이 없습니다.');return}
+    startExam(ITEMS.filter(it=>nos.includes(it.no)),true);
+  };
+}
+
+$('#startExam').onclick=()=>{ if(confirm('70분 타이머가 시작됩니다. 시작할까요?')) startExam(ITEMS.slice(),false) };
+$('#startWrong').onclick=()=>{
+  const nos=S.wrong||[];
+  if(!nos.length){alert('저장된 오답이 없습니다. 모의고사를 먼저 풀어 주세요.');return}
+  startExam(ITEMS.filter(it=>nos.includes(it.no)),true);
+};
+
+/* ================= settings ================= */
+$('#backup').onclick=()=>{
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='hongik-prep-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();
+};
+$('#restore').onchange=e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);S=Object.assign({},DEF,d);save();applyScale();renderAll();alert('복원했습니다.')}catch(err){alert('파일을 읽을 수 없습니다.')}};
+  r.readAsText(f);
+};
+$('#resetAll').onclick=()=>{if(confirm('모든 학습 기록을 지울까요? 되돌릴 수 없습니다.')){S=JSON.parse(JSON.stringify(DEF));save();applyScale();renderAll();}};
+function renderStore(){
+  const bytes=new Blob([JSON.stringify(S)]).size;
+  $('#storeInfo').textContent=`저장된 기록: ${(bytes/1024).toFixed(1)}KB · 모의고사 ${(S.history||[]).length}회`;
+}
+
+/* ================= init ================= */
+function renderAll(){renderTips();renderGrammar();renderVocab();renderHome();renderStore()}
+applyScale();renderAll();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
+</script>
+</body>
+</html>

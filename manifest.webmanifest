@@ -1,0 +1,16 @@
+{
+  "name": "홍익대 편입영어 실전",
+  "short_name": "홍익대 영어",
+  "description": "홍익대 서울캠퍼스 인문계열 편입영어 40문항·70분 실전 모의고사, 어휘 45, 문법 18, 유형 전략",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4F6FA",
+  "theme_color": "#1F3864",
+  "lang": "ko",
+  "icons": [
+    {"src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
