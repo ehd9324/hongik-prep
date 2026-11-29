@@ -820,6 +820,7 @@ function renderQ(){
   updateOmr();
 }
 function fmt(t){return String(t).replace(/\[\[(.+?)\]\]/g,'<u>$1</u>')}
+const md=s=>String(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
 function updateOmr(){
   const w=$('#exOmr'); if(!w)return;
   w.innerHTML=EX.list.map((it,i)=>{
@@ -974,10 +975,10 @@ function renderResult(R){
       const it=r.item;
       return `<div class="exp">
         <div class="ans">${it.no}. 정답 ${CIRC[it.answer-1]} ${stripOpt(it.options[it.answer-1])} ${r.ok?'<span style="color:var(--good)">· 맞음</span>':`<span style="color:var(--bad)">· 내 답 ${r.a?CIRC[r.a-1]:'없음'}</span>`}</div>
-        <div class="row"><span class="lab">정답 근거</span>${it.key}</div>
+        <div class="row"><span class="lab">정답 근거</span>${md(it.key)}</div>
         <div class="row"><span class="lab">오답 소거</span></div>
-        ${it.why.map(w=>`<div class="w">${w}</div>`).join('')}
-        ${it.trap?`<div class="row" style="color:#8E2A25"><span class="lab" style="color:#8E2A25">함정</span>${it.trap}</div>`:''}
+        ${it.why.map(w=>`<div class="w">${md(w)}</div>`).join('')}
+        ${it.trap?`<div class="row" style="color:#8E2A25"><span class="lab" style="color:#8E2A25">함정</span>${md(it.trap)}</div>`:''}
       </div>`;
     }).join('')||'<p class="muted">틀린 문항이 없습니다.</p>';
   };
