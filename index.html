@@ -244,6 +244,17 @@ details.rev summary .rev-prev{flex:1;min-width:0;white-space:nowrap;overflow:hid
 details.rev summary .rt{font-size:.7em;color:var(--ink3);margin-left:auto;white-space:nowrap}
 details.rev .body{margin-top:8px;font-size:.86em;color:var(--ink2)}
 .drilltime{display:inline-flex;align-items:center;gap:5px;background:#F3E7CE;color:#6E4A0F;border-radius:999px;padding:3px 9px;font-size:.7em;font-weight:900}
+
+/* ---------- ✏️ 필기(애플펜슬) 레이어 ---------- */
+[data-ink]{position:relative}
+.inkcv{position:absolute; left:0; top:0; pointer-events:none; z-index:3; border-radius:var(--r)}
+.inkbar{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:8px 0 10px}
+.inkbtn{border:1px solid var(--line); background:#fff; color:var(--ink2); border-radius:999px; padding:7px 13px; font:inherit; font-size:.82em; font-weight:800}
+.inkbtn[aria-pressed="true"]{background:var(--navy); border-color:var(--navy); color:#fff}
+.inktools{display:none; flex-wrap:wrap; align-items:center; gap:6px}
+.inkbar.on .inktools{display:flex}
+.inkbar .inkhint{display:none}
+.inkbar.on .inkhint{display:inline}
 </style>
 </head>
 <body>
@@ -452,13 +463,21 @@ details.rev .body{margin-top:8px;font-size:.86em;color:var(--ink2)}
       <div class="card">
         <div class="kicker">PART 3 · 미니 드릴</div>
         <h2>⚡ 5문제 컷 드릴</h2>
-        <p class="small">유형을 고르면 전체 기출·모의에서 <b>5문항만</b> 무작위로 골라 줍니다. 어휘 2분30초, 문법·번칸 3분, 독해 5분 — 시간이 끝나면 바로 해설이 나옵니다.</p>
-        <div class="drillgrid" id="drillGrid">
-          <button class="drillbtn" data-drill="I"><b>어휘 동의어</b><span>5문항 · 2분 30초</span></button>
-          <button class="drillbtn" data-drill="II"><b>밑줄 문법</b><span>5문항 · 3분</span></button>
-          <button class="drillbtn" data-drill="III"><b>어휘 번칸</b><span>5문항 · 3분</span></button>
-          <button class="drillbtn" data-drill="R"><b>독해</b><span>5문항 · 5분</span></button>
+        <p class="small">유형을 고르면 전체 기출·모의에서 <b>5문항만</b> 무작위로 골라 줍니다. 제한 시간은 아래에서 고르고, 시간이 끝나면 바로 해설이 나옵니다.</p>
+        <div class="chips" id="drillSecs"><span class="tiny muted" style="align-self:center;font-weight:800">제한 시간</span>
+          <button class="chip" data-sec="300">5분</button>
+          <button class="chip" data-sec="600">10분</button>
+          <button class="chip" data-sec="900">15분</button>
+          <button class="chip" data-sec="0">무제한</button>
         </div>
+        <p class="tiny muted" id="drillSecsNote" style="margin:0 0 9px"></p>
+        <div class="drillgrid" id="drillGrid">
+          <button class="drillbtn" data-drill="I"><b>어휘 동의어</b><span>5문항</span></button>
+          <button class="drillbtn" data-drill="II"><b>밑줄 문법</b><span>5문항</span></button>
+          <button class="drillbtn" data-drill="III"><b>어휘 빈칸</b><span>5문항</span></button>
+          <button class="drillbtn" data-drill="R"><b>독해</b><span>5문항</span></button>
+        </div>
+        <div class="tiny muted" id="drillRecent" style="margin-top:8px"></div>
         <p class="tiny muted" style="margin-top:8px">드릴 점수는 회차 기록에 섮이지 않습니다. 틀린 문항은 드릴이 끝나면 해설과 함께 바로 보여 줍니다.</p>
       </div>
 
@@ -589,7 +608,7 @@ const DATA = {"vocab":[{"w":"preordained","pos":"a.","mean":"미리 정해진, �
 <script>
 /* ================= state ================= */
 const LS='hongik_prep_v1';
-const DEF={scale:1, vocabSeen:{}, vocabStar:{}, gram:{}, sets:{}};
+const DEF={scale:1, vocabSeen:{}, vocabStar:{}, gram:{}, sets:{}, drillSecs:600, drillLog:[]};
 let S=Object.assign({},DEF,JSON.parse(localStorage.getItem(LS)||'{}'));
 if(!S.sets||typeof S.sets!=='object')S.sets={};
 /* 예전 1회차 단일 기록 → 회차 저장 구조로 이전 */
@@ -823,7 +842,8 @@ function renderVocab(){
   }
   renderHome();
 }
-$('#vCard').onclick=()=>{vFlip=!vFlip;renderVocab()};
+let vSwipeAt=0;   /* 좌우 스와이프·세로 스크롤 뒤 브라우저가 보내는 click이 카드를 뒤집지 않게 */
+$('#vCard').onclick=()=>{ if(Date.now()-vSwipeAt<700) return; vFlip=!vFlip;renderVocab() };
 $('#vFlip').onclick=()=>{vFlip=!vFlip;renderVocab()};
 $('#vNext').onclick=()=>{vIdx++;vFlip=false;renderVocab()};
 $('#vPrev').onclick=()=>{vIdx=Math.max(0,vIdx-1);vFlip=false;renderVocab()};
@@ -839,6 +859,7 @@ let tx=0,ty=0;
 $('#vCard').addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
 $('#vCard').addEventListener('touchend',e=>{
   const dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty;
+  if(Math.abs(dx)>40||Math.abs(dy)>40) vSwipeAt=Date.now();
   if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){
     if(dx<0){$('#vNext').click()}else{$('#vPrev').click()}
   }
@@ -887,6 +908,168 @@ function renderGrammar(){
   $('#gBar').className=right/v.length>0.75?'high':'';
 }
 $('#gReset').onclick=()=>{if(confirm('문법 O/X 기록을 지울까요?')){S.gram={};save();renderGrammar();renderHome()}};
+
+  /* ---------------- ✏️ 필기 레이어 (애플펜슬 / 터치) ----------------
+     · [data-ink] 요소(지문·문제 영역) 위에 투명 canvas를 깔고, 그 위에 펜으로 밑줄·동그라미·메모를 긋습니다.
+     · 기본은 '펜슬 전용' — pointerType==='pen'만 그립니다. 손가락은 그리지 않고 스크롤·보기 선택으로 그대로 통과.
+     · canvas는 pointer-events:none이라 필기를 꺼도(또는 켜 둔 채로도) 스크롤·버튼 탭이 정상 동작합니다.
+     · 문항별 획은 메모리에만 보관(INK.strokes)하고 다시 그 문항으로 오면 재생합니다. 새로고침하면 사라집니다. */
+  var INK_LS = 'ink.' + ((typeof CFG !== 'undefined' && CFG && CFG.id) ? CFG.id : 'hongik');
+  var INK = { strokes: {}, cur: null, bar: null, touch: false, on: false, tool: 'pen', syncing: false, seen: {} };
+  try {
+    var _ip = JSON.parse(localStorage.getItem(INK_LS) || '{}') || {};
+    INK.on = !!_ip.on; INK.tool = _ip.tool || 'pen'; INK.touch = !!_ip.touch;
+  } catch (e) { }
+  function inkSave() { try { localStorage.setItem(INK_LS, JSON.stringify({ on: INK.on, tool: INK.tool, touch: INK.touch })); } catch (e) { } }
+  var INK_TOOLS = {
+    pen: { c: '#16181d', w: 2.4, er: false, label: '검정펜' },
+    red: { c: '#d63031', w: 2.4, er: false, label: '빨강펜' },
+    hl: { c: 'rgba(255,214,64,.45)', w: 16, er: false, label: '형광펜' },
+    er: { c: 'rgba(0,0,0,1)', w: 24, er: true, label: '지우개' }
+  };
+  function inkToolId() { return INK_TOOLS[INK.tool] ? INK.tool : 'pen'; }
+  function inkTargets() {
+    return [].slice.call(document.querySelectorAll('[data-ink]')).filter(function (el) {
+      return el.getClientRects().length > 0;
+    });
+  }
+  function inkList(el) { var k = el.getAttribute('data-ink'); return INK.strokes[k] || (INK.strokes[k] = []); }
+  function inkPath(ctx, s) {
+    if (!s.pts || !s.pts.length) return;
+    ctx.save();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.globalCompositeOperation = s.er ? 'destination-out' : 'source-over';
+    ctx.strokeStyle = s.er ? 'rgba(0,0,0,1)' : s.c;
+    ctx.fillStyle = s.c;
+    ctx.lineWidth = s.w;
+    if (s.pts.length === 1) { ctx.beginPath(); ctx.arc(s.pts[0][0], s.pts[0][1], s.w / 2, 0, 6.2832); ctx.fill(); }
+    else {
+      ctx.beginPath(); ctx.moveTo(s.pts[0][0], s.pts[0][1]);
+      for (var i = 1; i < s.pts.length; i++) ctx.lineTo(s.pts[i][0], s.pts[i][1]);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function inkRepaint(el) {
+    var cv = el.querySelector('canvas.inkcv'); if (!cv) return;
+    var ctx = cv.getContext('2d'); var dpr = cv._dpr || 1;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    inkList(el).forEach(function (s) { inkPath(ctx, s); });
+  }
+  function inkCanvas(el) {
+    var cv = el.querySelector('canvas.inkcv');
+    if (!cv) { cv = document.createElement('canvas'); cv.className = 'inkcv'; el.appendChild(cv); }
+    var w = Math.max(1, el.clientWidth), h = Math.max(1, el.scrollHeight), dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (cv._w !== w || cv._h !== h || cv._dpr !== dpr) {
+      cv._w = w; cv._h = h; cv._dpr = dpr;
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      cv.style.width = w + 'px'; cv.style.height = h + 'px';
+      inkRepaint(el);
+    }
+    return cv;
+  }
+  function inkSeg(ctx, s, a, b) {
+    ctx.save();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.globalCompositeOperation = s.er ? 'destination-out' : 'source-over';
+    ctx.strokeStyle = s.er ? 'rgba(0,0,0,1)' : s.c;
+    ctx.lineWidth = s.w;
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    ctx.restore();
+  }
+  function inkBind(el) {
+    if (el.__inkBound) return; el.__inkBound = true;
+    el.addEventListener('pointerdown', function (ev) {
+      if (!INK.on) return;
+      var ty = ev.pointerType || '';
+      var drawable = ty === 'pen' || (INK.touch && (ty === 'touch' || ty === 'mouse'));
+      if (!drawable) return;                    /* 손가락 → 스크롤·버튼 탭 그대로 */
+      ev.preventDefault();
+      el.__penDown = true;
+      var cv = inkCanvas(el), ctx = cv.getContext('2d'); ctx.setTransform(cv._dpr, 0, 0, cv._dpr, 0, 0);
+      var r = cv.getBoundingClientRect(), t = INK_TOOLS[inkToolId()];
+      var s = { c: t.c, w: t.w, er: t.er, pts: [[ev.clientX - r.left, ev.clientY - r.top]] };
+      inkList(el).push(s);
+      INK.cur = { s: s, ctx: ctx, id: ev.pointerId, el: el };
+      inkPath(ctx, s);
+      try { el.setPointerCapture(ev.pointerId); } catch (e) { }
+    }, { passive: false });
+    el.addEventListener('pointermove', function (ev) {
+      if (!INK.cur || INK.cur.id !== ev.pointerId) return;
+      var cv = INK.cur.el.querySelector('canvas.inkcv'); if (!cv) return;
+      var r = cv.getBoundingClientRect();
+      var p = [ev.clientX - r.left, ev.clientY - r.top];
+      var s = INK.cur.s, last = s.pts[s.pts.length - 1];
+      if (Math.abs(p[0] - last[0]) + Math.abs(p[1] - last[1]) < 1.2) return;
+      s.pts.push(p); inkSeg(INK.cur.ctx, s, last, p);
+      if (ev.cancelable) ev.preventDefault();
+    }, { passive: false });
+    var end = function (ev) {
+      if (INK.cur && (!ev || INK.cur.id === ev.pointerId)) { INK.cur = null; el.__penDown = false; }
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+    el.addEventListener('pointerleave', end);
+    /* 펜이 닿아 있는 동안의 터치 스크롤만 막습니다(손가락만 닿으면 그대로 스크롤) */
+    el.addEventListener('touchstart', function (ev) { if (el.__penDown && ev.cancelable) ev.preventDefault(); }, { passive: false });
+    el.addEventListener('contextmenu', function (ev) { if (INK.on) ev.preventDefault(); });
+  }
+  function inkBar() {
+    if (INK.bar) return INK.bar;
+    var bar = document.createElement('div');
+    bar.className = 'inkbar';
+    bar.innerHTML =
+      '<button class="inkbtn" data-ink-t="toggle" aria-pressed="false">✏️ 필기</button>' +
+      '<span class="inktools">' +
+      ['pen', 'red', 'hl', 'er'].map(function (k) { return '<button class="chip" data-ink-t="' + k + '">' + INK_TOOLS[k].label + '</button>'; }).join('') +
+      '<button class="chip" data-ink-t="touch">손으로도 그리기</button>' +
+      '<button class="chip" data-ink-t="clear">모두 지우기</button>' +
+      '</span>' +
+      '<span class="inkhint tiny muted">애플펜슬로 바로 그어집니다 · 손가락은 스크롤·보기 선택</span>';
+    bar.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-ink-t]'); if (!b) return;
+      var k = b.getAttribute('data-ink-t');
+      if (k === 'toggle') { INK.on = !INK.on; inkSave(); inkSync(); return; }
+      if (k === 'touch') { INK.touch = !INK.touch; inkSave(); inkSync(); return; }
+      if (k === 'clear') {
+        inkTargets().forEach(function (el) { INK.strokes[el.getAttribute('data-ink')] = []; inkRepaint(el); });
+        return;
+      }
+      INK.tool = k; inkSave(); inkSync();
+    });
+    INK.bar = bar; return bar;
+  }
+  function inkSync() {
+    var el = inkTargets()[0] || null, bar = inkBar();
+    if (!el) { if (bar.parentNode) bar.parentNode.removeChild(bar); return; }
+    if (bar.parentNode !== el.parentNode || bar.nextElementSibling !== el) el.parentNode.insertBefore(bar, el);
+    bar.classList.toggle('on', INK.on);
+    [].forEach.call(bar.querySelectorAll('[data-ink-t]'), function (b) {
+      var k = b.getAttribute('data-ink-t');
+      if (k === 'toggle') {
+        b.setAttribute('aria-pressed', INK.on ? 'true' : 'false');
+        b.textContent = INK.on ? '✏️ 필기 켜짐' : '✏️ 필기';
+      } else if (k === 'touch') b.classList.toggle('on', !!INK.touch);
+      else if (k === 'clear') { /* no state */ }
+      else b.classList.toggle('on', inkToolId() === k);
+    });
+    inkBind(el);
+    inkCanvas(el);
+  }
+  function inkWatch() {
+    if (window.MutationObserver) {
+      var tm = null;
+      new MutationObserver(function () {
+        if (INK.syncing) return;
+        clearTimeout(tm);
+        tm = setTimeout(function () { INK.syncing = true; try { inkSync(); } catch (e) { } setTimeout(function () { INK.syncing = false; }, 40); }, 60);
+      }).observe(document.body, { childList: true, subtree: true });
+    }
+    window.addEventListener('resize', function () { try { inkSync(); } catch (e) { } });
+    window.addEventListener('orientationchange', function () { setTimeout(function () { try { inkSync(); } catch (e) { } }, 250); });
+  }
+  setTimeout(function () { inkWatch(); try { inkSync(); } catch (e) { } }, 120);
 
 /* ================= exam ================= */
 let EX=null;
@@ -939,10 +1122,16 @@ function tick(){
     t.classList.toggle('warn',left<=300);
     updatePace();
     if(left<=0){submitExam(true);return;}
+  }else if(EX.drill){   /* 무제한 드릴 — 경과 시간이 올라가고 강제 종료하지 않습니다 */
+    const el=Math.floor((Date.now()-EX.start)/1000);
+    t.textContent='+'+String(Math.floor(el/60)).padStart(2,'0')+':'+String(el%60).padStart(2,'0');
+    t.classList.remove('warn');
+    if($('#exPace'))$('#exPace').style.display='none';
   }else{t.textContent='연습';t.classList.remove('warn');$('#exPace').style.display='none'}
 }
 function renderQ(){
   const it=EX.list[EX.idx];
+  $('#exCard').setAttribute('data-ink','hk-'+(EX.setId||'x')+'-'+it.no);
   $('#exNo').textContent=it.label||`${it.no}번`;
   $('#exSec').innerHTML=`<span class="settag">${EX.drill?'⚡ 5문제 컷':setById(EX.setId).name}</span> ${it.sec} · ${it.points}`;
   const done=Object.keys(EX.answers).length;
@@ -966,6 +1155,7 @@ function renderQ(){
   if(tg)tg.onclick=()=>{const ps=$('#psg');ps.classList.toggle('collapsed');tg.textContent=ps.classList.contains('collapsed')?'지문 펼치기':'지문 접기'};
   if($('#psg'))$('#psg').scrollTop=0;
   window.scrollTo({top:0,behavior:'instant'});
+  try{inkSync()}catch(e){}
   $('#exPrev').disabled=EX.idx===0;
   $('#exNext').textContent=EX.idx===EX.list.length-1?'답안지 확인':'다음 →';
   updateOmr();
@@ -1010,6 +1200,10 @@ function submitExam(auto){
   const timeUse=Object.assign({},EX.timeUse);
   const limited=EX.limited;
   const drill=!!EX.drill;
+  if(drill){
+    (S.drillLog=S.drillLog||[]).push({at:Date.now(),name:drillName||'드릴',ok:right,n:list.length,secs:EX.secs||0,used:used});
+    S.drillLog=S.drillLog.slice(-20); save(); paintDrillSecs();
+  }
   if(!limited){
     const r=rec(setId);
     r.history.push({at:Date.now(),score75:score75,pct:pct,right:right,n:list.length,per:per,used:used,wrong:wrongNo.length});
@@ -1253,15 +1447,29 @@ $('#revStart').onclick=()=>{
   if(!pool.length){alert('다시 풀 오답이 없습니다.');return}
   startMix('오답 복습',pool.slice().sort((a,b)=>a.item.no-b.item.no),{secs:0});
 };
+let drillName='';
+function drillSecs(){const v=+S.drillSecs;return [0,300,600,900].includes(v)?v:600}
+function paintDrillSecs(){
+  const v=drillSecs();
+  $$('#drillSecs .chip').forEach(c=>c.classList.toggle('on',+c.dataset.sec===v));
+  const n=$('#drillSecsNote');
+  if(n)n.textContent=v?`${v/60}분이 지나면 그때까지의 정답으로 결과가 나옵니다.`:'시간을 재기만 하고 강제로 끝나지 않습니다.';
+  const r=$('#drillRecent');
+  if(r){const L=(S.drillLog||[]).slice(-3).reverse();
+    r.innerHTML=L.length?('최근 드릴 — '+L.map(x=>`${x.name} ${x.ok}/${x.n} · ${Math.floor(x.used/60)}분 ${x.used%60}초`).join(' · ')):'';}
+}
+$$('#drillSecs .chip').forEach(c=>c.onclick=()=>{S.drillSecs=+c.dataset.sec;save();paintDrillSecs();});
+paintDrillSecs();
 $$('#drillGrid .drillbtn').forEach(b=>b.onclick=()=>{
-  const key=b.dataset.drill, map={I:150,II:180,III:180,R:300};
+  const key=b.dataset.drill;
   const all=[];
   SETS.forEach(s=>{(s.items||[]).forEach(it=>{ if(it.kind!=='mix'&&typeKey(it.secId)===key) all.push({setId:s.id,setName:s.name,no:it.no,item:it,label:`${s.name} ${it.no}번`}) })});
   if(all.length<5){alert('문항이 부족합니다.');return}
   const pick=[]; const pool=all.slice();
   while(pick.length<5&&pool.length){pick.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])}
   const tname=key==='I'?'어휘 동의어':key==='II'?'밑줄 문법':key==='III'?'어휘 빈칸':'독해';
-  startMix(`⚡ 5문제 컷 · ${tname}`,pick,{secs:map[key],drill:true});
+  drillName=tname;
+  startMix(`⚡ 5문제 컷 · ${tname}`,pick,{secs:drillSecs(),drill:true});
 });
 
 /* ================= settings ================= */
