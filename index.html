@@ -150,7 +150,7 @@ td.c,th.c{text-align:center}
 .settag{font-size:.72em;font-weight:800;color:#fff;background:var(--gold);border-radius:6px;padding:1px 7px}
 .timer{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:800;background:var(--tag-bg);color:var(--head);border-radius:10px;padding:6px 11px;font-size:.95em}
 .timer.warn{background:var(--bad-bg);color:var(--bad)}
-.passage{font-family:"Liberation Serif","DejaVu Serif",Georgia,"Times New Roman",serif;font-size:1.02em;line-height:1.72;text-align:left;word-break:normal;overflow-wrap:break-word;hyphens:auto;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 13px;max-height:44vh;overflow:auto;margin-bottom:12px}
+.passage{font-family:"Liberation Serif","DejaVu Serif",Georgia,"Times New Roman",serif;font-size:1.02em;line-height:1.72;text-align:left;word-break:normal;overflow-wrap:break-word;hyphens:auto;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 13px;margin-bottom:12px}
 .passage p{margin:0 0 .7em}
 .passtop{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .passtop .lb{font-weight:800;color:var(--head);font-size:.8em;letter-spacing:.03em}
@@ -249,13 +249,15 @@ details.rev .body{margin-top:8px;font-size:.86em;color:var(--ink2)}
 /* ---------- ✏️ 필기(애플펜슬) 레이어 ---------- */
 [data-ink]{position:relative}
 .inkcv{position:absolute; left:0; top:0; pointer-events:none; z-index:3; border-radius:var(--r)}
-.inkbar{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:8px 0 10px}
+.inkbar{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0 0 8px; padding:7px 0 8px;
+  position:sticky; top:0; z-index:24; background:var(--bg); border-bottom:1px solid var(--line2)}
 .inkbtn{border:1px solid var(--line); background:var(--card); color:var(--ink2); border-radius:999px; padding:7px 13px; font:inherit; font-size:.82em; font-weight:800}
 .inkbtn[aria-pressed="true"]{background:var(--navy); border-color:var(--navy); color:#fff}
-.inktools{display:none; flex-wrap:wrap; align-items:center; gap:6px}
+.inktools{display:none; flex-wrap:nowrap; align-items:center; gap:6px; overflow-x:auto; max-width:100%;
+  scrollbar-width:none; -ms-overflow-style:none}
 .inkbar.on .inktools{display:flex}
 .inkbar .inkhint{display:none}
-.inkbar.on .inkhint{display:inline}
+.inkbar.on .inkhint{display:none}
 
 /* ---------- 어휘 문제 풀기 ---------- */
 .vseg{display:flex;gap:4px;background:var(--tint);border:1px solid var(--line);border-radius:12px;padding:3px;margin:10px 0}
@@ -1192,19 +1194,25 @@ function renderGrammar(){
 $('#gReset').onclick=()=>{if(confirm('문법 O/X 기록을 지울까요?')){S.gram={};save();renderGrammar();renderHome()}};
 
   /* ---------------- ✏️ 필기 레이어 (애플펜슬 / 터치) ----------------
-     · [data-ink] 요소(지문·문제 영역) 위에 투명 canvas를 깔고, 그 위에 펜으로 밑줄·동그라미·메모를 긋습니다.
+     · [data-ink] 요소(지문·문제 영역) 안쪽에 투명 canvas를 absolute로 깔고, 그 위에 펜으로 밑줄·동그라미·메모를 긋습니다.
+       캔버스가 문서 안에 붙어 있으므로 화면을 스크롤해도 획이 지문·선지 글자와 같은 자리에 그대로 따라갑니다.
+       (지문 상자의 안쪽 스크롤은 CSS에서 없앴습니다 — 상자 속만 따로 스크롤되면 그 위 필기가 제자리에 멈춘 것처럼 보입니다.)
      · 기본은 '펜슬 전용' — pointerType==='pen'만 그립니다. 손가락은 그리지 않고 스크롤·보기 선택으로 그대로 통과.
      · canvas는 pointer-events:none이라 필기를 꺼도(또는 켜 둔 채로도) 스크롤·버튼 탭이 정상 동작합니다.
+     · 도구 막대는 스크롤해도 상단에 붙어 있어 바로 쓸 수 있습니다.
      · 문항별 획은 메모리에만 보관(INK.strokes)하고 다시 그 문항으로 오면 재생합니다. 새로고침하면 사라집니다. */
   var INK_LS = 'ink.' + ((typeof CFG !== 'undefined' && CFG && CFG.id) ? CFG.id : 'hongik');
-  var INK = { strokes: {}, cur: null, bar: null, touch: false, on: false, tool: 'pen', size: 'm', syncing: false, seen: {} };
+  var INK = { strokes: {}, cur: null, bar: null, touch: false, on: false, tool: 'pen', size: 'm', syncing: false, ro: null };
   try {
     var _ip = JSON.parse(localStorage.getItem(INK_LS) || '{}') || {};
     INK.on = !!_ip.on; INK.tool = _ip.tool || 'pen'; INK.touch = !!_ip.touch; INK.size = _ip.size || 'm';
   } catch (e) { }
   function inkSave() { try { localStorage.setItem(INK_LS, JSON.stringify({ on: INK.on, tool: INK.tool, touch: INK.touch, size: INK.size })); } catch (e) { } }
   var INK_SIZE = { s: { k: 0.62, label: '얇게' }, m: { k: 1, label: '보통' }, l: { k: 2.08, label: '굵게' } };
-  function inkW(t) { var k = (INK_SIZE[INK.size] || INK_SIZE.m).k; return Math.max(1, Math.round(t.w * k * 10) / 10); }
+  function inkW(t) {
+    var k = (INK_SIZE[INK.size] || INK_SIZE.m).k;
+    return Math.max(1, Math.round(t.w * k * 10) / 10);
+  }
   /* 테마별 펜 색 — 다크에서는 기본펜이 '흰펜'으로 바뀝니다(어두운 종이에 검정 획이 묻히지 않게). */
   var INK_COL = {
     light: { pen: '#16181d', red: '#d63031', hl: 'rgba(255,214,64,.45)' },
@@ -1227,14 +1235,10 @@ $('#gReset').onclick=()=>{if(confirm('문법 O/X 기록을 지울까요?')){S.gr
   function inkColor(s) {
     if (s.er) return 'rgba(0,0,0,1)';
     if (s.k) return inkPal()[s.k] || inkPal().pen;
+    /* 예전 형식(s.c)으로 그은 획 — 다크에서 검정·빨강은 보이는 색으로 바꿔 다시 그립니다 */
     if (THEME === 'dark' && s.c === '#16181d') return inkPal().pen;
     if (THEME === 'dark' && s.c === '#d63031') return inkPal().red;
     return s.c;
-  }
-  function inkRepaintAll() {
-    [].slice.call(document.querySelectorAll('[data-ink]')).forEach(function (el) {
-      if (el.querySelector('canvas.inkcv')) { inkCanvas(el); inkRepaint(el); }
-    });
   }
   function inkToolId() { return INK_TOOLS[INK.tool] ? INK.tool : 'pen'; }
   function inkTargets() {
@@ -1266,13 +1270,81 @@ $('#gReset').onclick=()=>{if(confirm('문법 O/X 기록을 지울까요?')){S.gr
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     inkList(el).forEach(function (s) { inkPath(ctx, s); });
   }
+  function inkRepaintAll() {
+    [].slice.call(document.querySelectorAll('[data-ink]')).forEach(function (el) {
+      if (el.querySelector('canvas.inkcv')) { inkCanvas(el); inkRepaint(el); }
+    });
+  }
+  /* 캔버스 크기 = [data-ink] 요소의 실제 내용 크기. 요소 안쪽에 붙어 있으므로 스크롤해도 좌표가 어긋나지 않습니다. */
+  function inkBox(el) {
+    var r = el.getBoundingClientRect();
+    return {
+      w: Math.max(1, Math.round(el.clientWidth || r.width)),
+      h: Math.max(1, Math.round(Math.max(el.scrollHeight || 0, r.height)))
+    };
+  }
+  /* iPad Safari는 캔버스 픽셀 면적에 상한이 있어(넘으면 그림이 통째로 비어 보입니다)
+     아주 긴 지문에서도 잘리지 않도록 dpr을 낮춰 면적을 지킵니다. */
+  function inkDpr(w, h) {
+    var dpr = Math.min(2, window.devicePixelRatio || 1), cap = 12 * 1000 * 1000;
+    if (w * h * dpr * dpr > cap) dpr = Math.max(1, Math.sqrt(cap / Math.max(1, w * h)));
+    return Math.max(1, Math.round(dpr * 100) / 100);
+  }
+  /* 획을 그은 자리의 '글자'를 기억해 둡니다 — 글자 크기(가 ±)·회전으로 줄이 바뀌어도 같은 단어 위에 남도록. */
+  function inkAnchorAt(ev) {
+    var a = null;
+    try {
+      var r = document.caretRangeFromPoint ? document.caretRangeFromPoint(ev.clientX, ev.clientY) : null;
+      if (r && r.startContainer) a = { n: r.startContainer, o: r.startOffset };
+      else if (document.caretPositionFromPoint) {
+        var p = document.caretPositionFromPoint(ev.clientX, ev.clientY);
+        if (p && p.offsetNode) a = { n: p.offsetNode, o: p.offset };
+      }
+    } catch (e) { a = null; }
+    if (!a) return null;
+    var pos = inkAnchorPos(a);          /* 기준 글자의 지금 위치를 그대로 기억 (나중 변화량만큼만 옮깁니다) */
+    a.x = pos ? pos.x : ev.clientX + window.pageXOffset;
+    a.y = pos ? pos.y : ev.clientY + window.pageYOffset;
+    return a;
+  }
+  function inkAnchorPos(a) {
+    if (!a || !a.n || !a.n.parentNode) return null;
+    try {
+      var rng = document.createRange(), len = (a.n.textContent || '').length;
+      rng.setStart(a.n, Math.max(0, Math.min(a.o, len)));
+      rng.collapse(true);
+      var rc = rng.getBoundingClientRect();
+      if (!rc) return null;
+      return { x: rc.left + window.pageXOffset, y: rc.top + window.pageYOffset };
+    } catch (e) { return null; }
+  }
+  /* 크기가 바뀌면: 기준 글자를 찾을 수 있으면 그 글자 위치만큼 통째로 옮기고,
+     못 찾으면 비율로 옮겨 획이 잘리거나 엉뚱한 곳에 남지 않게 합니다. */
+  function inkReflow(el, oldW, oldH, newW, newH) {
+    var kx = newW / oldW, ky = newH / oldH;
+    inkList(el).forEach(function (s) {
+      var p = s.a ? inkAnchorPos(s.a) : null;
+      if (p) {
+        var dx = p.x - s.a.x, dy = p.y - s.a.y;
+        if (dx || dy) {
+          for (var i = 0; i < s.pts.length; i++) { s.pts[i][0] += dx; s.pts[i][1] += dy; }
+          s.a.x = p.x; s.a.y = p.y;
+        }
+        return;
+      }
+      if (isFinite(kx) && isFinite(ky) && kx > 0 && ky > 0 && (Math.abs(kx - 1) > 0.002 || Math.abs(ky - 1) > 0.002)) {
+        for (var j = 0; j < s.pts.length; j++) { s.pts[j][0] *= kx; s.pts[j][1] *= ky; }
+      }
+    });
+  }
   function inkCanvas(el) {
     var cv = el.querySelector('canvas.inkcv');
     if (!cv) { cv = document.createElement('canvas'); cv.className = 'inkcv'; el.appendChild(cv); }
-    var w = Math.max(1, el.clientWidth), h = Math.max(1, el.scrollHeight), dpr = Math.min(2, window.devicePixelRatio || 1);
+    var b = inkBox(el), w = b.w, h = b.h, dpr = inkDpr(w, h);
+    if (cv._w && cv._h && (cv._w !== w || cv._h !== h)) inkReflow(el, cv._w, cv._h, w, h);
     if (cv._w !== w || cv._h !== h || cv._dpr !== dpr) {
       cv._w = w; cv._h = h; cv._dpr = dpr;
-      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      cv.width = Math.max(1, Math.round(w * dpr)); cv.height = Math.max(1, Math.round(h * dpr));
       cv.style.width = w + 'px'; cv.style.height = h + 'px';
       inkRepaint(el);
     }
@@ -1287,6 +1359,10 @@ $('#gReset').onclick=()=>{if(confirm('문법 O/X 기록을 지울까요?')){S.gr
     ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
     ctx.restore();
   }
+  function inkPos(cv, ev) {
+    var r = cv.getBoundingClientRect();
+    return [ev.clientX - r.left, ev.clientY - r.top];
+  }
   function inkBind(el) {
     if (el.__inkBound) return; el.__inkBound = true;
     el.addEventListener('pointerdown', function (ev) {
@@ -1297,25 +1373,24 @@ $('#gReset').onclick=()=>{if(confirm('문법 O/X 기록을 지울까요?')){S.gr
       ev.preventDefault();
       el.__penDown = true;
       var cv = inkCanvas(el), ctx = cv.getContext('2d'); ctx.setTransform(cv._dpr, 0, 0, cv._dpr, 0, 0);
-      var r = cv.getBoundingClientRect(), t = INK_TOOLS[inkToolId()];
-      var s = { k: t.k, w: inkW(t), er: t.er, pts: [[ev.clientX - r.left, ev.clientY - r.top]] };
+      var t = INK_TOOLS[inkToolId()];
+      var s = { k: t.k, w: inkW(t), er: t.er, pts: [inkPos(cv, ev)], a: inkAnchorAt(ev) };
       inkList(el).push(s);
       INK.cur = { s: s, ctx: ctx, id: ev.pointerId, el: el };
       inkPath(ctx, s);
       try { el.setPointerCapture(ev.pointerId); } catch (e) { }
     }, { passive: false });
     el.addEventListener('pointermove', function (ev) {
-      if (!INK.cur || INK.cur.id !== ev.pointerId) return;
-      var cv = INK.cur.el.querySelector('canvas.inkcv'); if (!cv) return;
-      var r = cv.getBoundingClientRect();
-      var p = [ev.clientX - r.left, ev.clientY - r.top];
+      if (!INK.cur || INK.cur.id !== ev.pointerId || INK.cur.el !== el) return;
+      var cv = el.querySelector('canvas.inkcv'); if (!cv) return;
+      var p = inkPos(cv, ev);
       var s = INK.cur.s, last = s.pts[s.pts.length - 1];
       if (Math.abs(p[0] - last[0]) + Math.abs(p[1] - last[1]) < 1.2) return;
       s.pts.push(p); inkSeg(INK.cur.ctx, s, last, p);
       if (ev.cancelable) ev.preventDefault();
     }, { passive: false });
     var end = function (ev) {
-      if (INK.cur && (!ev || INK.cur.id === ev.pointerId)) { INK.cur = null; el.__penDown = false; }
+      if (INK.cur && INK.cur.el === el && (!ev || INK.cur.id === ev.pointerId)) { INK.cur = null; el.__penDown = false; }
     };
     el.addEventListener('pointerup', end);
     el.addEventListener('pointercancel', end);
@@ -1323,6 +1398,22 @@ $('#gReset').onclick=()=>{if(confirm('문법 O/X 기록을 지울까요?')){S.gr
     /* 펜이 닿아 있는 동안의 터치 스크롤만 막습니다(손가락만 닿으면 그대로 스크롤) */
     el.addEventListener('touchstart', function (ev) { if (el.__penDown && ev.cancelable) ev.preventDefault(); }, { passive: false });
     el.addEventListener('contextmenu', function (ev) { if (INK.on) ev.preventDefault(); });
+  }
+  /* 스크롤해도 도구 막대가 위에 붙어 있도록 — 위에 붙은 머리말(시험 헤더 등) 바로 아래에 붙입니다. */
+  function inkTopSync() {
+    var bar = INK.bar; if (!bar || !bar.parentNode) return;
+    var top = 0;
+    ['.examhead', 'header.app', '.topbar', '#examRun > .card.tight'].forEach(function (sel) {
+      var el = document.querySelector(sel); if (!el) return;
+      var cs = window.getComputedStyle(el);
+      if (cs.position !== 'sticky' && cs.position !== 'fixed') return;
+      if (cs.display === 'none' || cs.visibility === 'hidden') return;
+      var r = el.getBoundingClientRect();
+      var off = parseFloat(cs.top) || 0;                 /* 붙는 높이(0px 또는 58px 등) */
+      if (r.bottom <= 4 || r.top > off + 4) return;      /* 아직 제자리에서 붙기 전 */
+      top = Math.max(top, Math.round(r.bottom));
+    });
+    bar.style.top = top + 'px';
   }
   function inkBar() {
     if (INK.bar) return INK.bar;
@@ -1334,7 +1425,9 @@ $('#gReset').onclick=()=>{if(confirm('문법 O/X 기록을 지울까요?')){S.gr
       ['pen', 'red', 'hl', 'er'].map(function (k) { return '<button class="chip" data-ink-t="' + k + '">' + inkLabel(k) + '</button>'; }).join('') +
       '<button class="chip" data-ink-t="touch">손으로도 그리기</button>' +
       '<span class="inksize" role="group" aria-label="펜 굵기">' +
-      ['s', 'm', 'l'].map(function (k) { return '<button data-ink-s="' + k + '" class="' + k + '" title="' + INK_SIZE[k].label + '"><i class="dot"></i>' + INK_SIZE[k].label + '</button>'; }).join('') +
+      ['s', 'm', 'l'].map(function (k) {
+        return '<button data-ink-s="' + k + '" class="' + k + '" title="' + INK_SIZE[k].label + '"><i class="dot"></i>' + INK_SIZE[k].label + '</button>';
+      }).join('') +
       '</span>' +
       '<button class="chip" data-ink-t="clear">모두 지우기</button>' +
       '</span>' +
@@ -1355,9 +1448,10 @@ $('#gReset').onclick=()=>{if(confirm('문법 O/X 기록을 지울까요?')){S.gr
     INK.bar = bar; return bar;
   }
   function inkSync() {
-    var el = inkTargets()[0] || null, bar = inkBar();
-    if (!el) { if (bar.parentNode) bar.parentNode.removeChild(bar); return; }
-    if (bar.parentNode !== el.parentNode || bar.nextElementSibling !== el) el.parentNode.insertBefore(bar, el);
+    var tg = inkTargets(), bar = inkBar();
+    if (!tg.length) { if (bar.parentNode) bar.parentNode.removeChild(bar); return; }
+    var first = tg[0];
+    if (bar.parentNode !== first.parentNode || bar.nextElementSibling !== first) first.parentNode.insertBefore(bar, first);
     bar.classList.toggle('on', INK.on);
     [].forEach.call(bar.querySelectorAll('[data-ink-t]'), function (b) {
       var k = b.getAttribute('data-ink-t');
@@ -1371,8 +1465,12 @@ $('#gReset').onclick=()=>{if(confirm('문법 O/X 기록을 지울까요?')){S.gr
     [].forEach.call(bar.querySelectorAll('[data-ink-s]'), function (b) {
       b.classList.toggle('on', b.getAttribute('data-ink-s') === (INK_SIZE[INK.size] ? INK.size : 'm'));
     });
-    inkBind(el);
-    inkCanvas(el);
+    /* 필기 버튼이 뜨는 모든 문제 영역(모의고사 본문·기출·드릴 카드)에 각각 캔버스를 붙입니다. */
+    tg.forEach(function (el) {
+      inkBind(el); inkCanvas(el);
+      if (INK.ro) { try { INK.ro.observe(el); } catch (e) { } }
+    });
+    inkTopSync();
   }
   function inkWatch() {
     if (window.MutationObserver) {
@@ -1383,8 +1481,21 @@ $('#gReset').onclick=()=>{if(confirm('문법 O/X 기록을 지울까요?')){S.gr
         tm = setTimeout(function () { INK.syncing = true; try { inkSync(); } catch (e) { } setTimeout(function () { INK.syncing = false; }, 40); }, 60);
       }).observe(document.body, { childList: true, subtree: true });
     }
+    /* 글자 크기(가 ±)·회전으로 문서 높이가 바뀌면 캔버스도 다시 맞춥니다. */
+    if (window.ResizeObserver) {
+      try {
+        INK.ro = new ResizeObserver(function (ents) {
+          [].forEach.call(ents, function (en) {
+            var el = en.target;
+            if (el && el.getAttribute && el.getAttribute('data-ink')) { try { inkCanvas(el); } catch (e) { } }
+          });
+        });
+        inkTargets().forEach(function (el) { INK.ro.observe(el); });
+      } catch (e) { INK.ro = null; }
+    }
     window.addEventListener('resize', function () { try { inkSync(); } catch (e) { } });
     window.addEventListener('orientationchange', function () { setTimeout(function () { try { inkSync(); } catch (e) { } }, 250); });
+    window.addEventListener('scroll', function () { try { inkTopSync(); } catch (e) { } }, { passive: true });
   }
   setTimeout(function () { inkWatch(); try { inkSync(); } catch (e) { } }, 120);
 
