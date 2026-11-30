@@ -249,13 +249,15 @@ details.rev .body{margin-top:8px;font-size:.86em;color:var(--ink2)}
 /* ---------- ✏️ 필기(애플펜슬) 레이어 ---------- */
 [data-ink]{position:relative}
 .inkcv{position:absolute; left:0; top:0; pointer-events:none; z-index:3; border-radius:var(--r)}
-.inkbar{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0 0 8px; padding:7px 0 8px;
+.inkbar{display:flex; flex-wrap:nowrap; align-items:center; gap:6px; margin:0 0 8px; padding:7px 0 8px;
   position:sticky; top:0; z-index:24; background:var(--bg); border-bottom:1px solid var(--line2)}
-.inkbtn{border:1px solid var(--line); background:var(--card); color:var(--ink2); border-radius:999px; padding:7px 13px; font:inherit; font-size:.82em; font-weight:800}
+.inkbtn{border:1px solid var(--line); background:var(--card); color:var(--ink2); border-radius:999px; padding:7px 13px; font:inherit; font-size:.82em; font-weight:800; white-space:nowrap}
 .inkbtn[aria-pressed="true"]{background:var(--navy); border-color:var(--navy); color:#fff}
-.inktools{display:none; flex-wrap:nowrap; align-items:center; gap:6px; overflow-x:auto; max-width:100%;
-  scrollbar-width:none; -ms-overflow-style:none}
+.inktools{display:none; flex-wrap:nowrap; align-items:center; gap:6px; overflow-x:auto; min-width:0;
+  flex:1 1 auto; scrollbar-width:none; -ms-overflow-style:none}
 .inkbar.on .inktools{display:flex}
+.inkbar .chip{white-space:nowrap; flex:0 0 auto; padding:6px 10px}
+.inkbar .inksize button{flex:0 0 auto}
 .inkbar .inkhint{display:none}
 .inkbar.on .inkhint{display:none}
 
