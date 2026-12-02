@@ -1,4 +1,4 @@
-const CACHE = 'hongik-prep-625f22b8d8';
+const CACHE = 'hongik-prep-80583e894a';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 /* 새 서비스워커는 곧바로 대기열을 건너뛰고(skipWaiting), 활성화되면 열려 있는 탭의
    제어권을 즉시 가져옵니다(clients.claim). 사파리에서 탭을 여러 개 열어 두어도
