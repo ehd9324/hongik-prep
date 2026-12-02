@@ -1,11 +1,11 @@
-const CACHE = 'hongik-prep-v11-fulltrans';
+const CACHE = 'hongik-prep-625f22b8d8';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 /* 새 서비스워커는 곧바로 대기열을 건너뛰고(skipWaiting), 활성화되면 열려 있는 탭의
    제어권을 즉시 가져옵니다(clients.claim). 사파리에서 탭을 여러 개 열어 두어도
    새로고침 한 번에 최신 화면이 뜨도록 하기 위한 조치입니다. */
 self.addEventListener('install', e => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, {cache: 'reload'})))));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(
